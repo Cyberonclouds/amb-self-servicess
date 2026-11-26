@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import logo from "@/assets/amb-logo.png.asset.json";
 import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle } from "lucide-react";
 
@@ -43,7 +43,9 @@ function Index() {
         </div>
         <p className="mt-6 px-2 text-[10px] font-semibold tracking-[0.3em] text-muted-foreground">WORKSPACE</p>
         <nav className="mt-2 space-y-1">
-          {nav.map(([t, I], i) => (
+          {nav.map(([t, I], i) => t === "Self Services" ? (
+            <Link key={t} to="/self-services" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><I className="h-4 w-4" />{t}</Link>
+          ) : (
             <a key={t} href="#" className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${i === 0 ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted"}`}><I className="h-4 w-4" />{t}</a>
           ))}
         </nav>
@@ -95,7 +97,7 @@ function Index() {
           <div className="flex items-end justify-between"><div><h3 className="text-lg font-semibold">Our services</h3><p className="text-xs text-muted-foreground">Choose a service to get started.</p></div><a href="#" className="mr-14 flex items-center text-xs font-semibold text-primary">View all <ChevronRight className="h-3 w-3" /></a></div>
           <div className="grid gap-4 md:grid-cols-3">
             {services.map(([t, d, f, I, c]) => (
-              <Card key={t} className="cursor-pointer p-4 transition hover:shadow-md">
+              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}
                 <div className={`grid h-9 w-9 place-items-center rounded-lg ${c}`}><I className="h-4 w-4" /></div>
                 <p className="mt-4 font-semibold">{t}</p><p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
                 <div className="mt-4 flex items-center justify-between"><span className="text-[11px] font-semibold text-primary">{f}</span><ChevronRight className="mr-4 h-4 w-4 text-primary" /></div>
