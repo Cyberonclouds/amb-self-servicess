@@ -2,7 +2,7 @@ import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-ro
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { countdown, isAdmin, naira } from "@/lib/amb";
+import { countdown, isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import logo from "@/assets/amb-logo.png.asset.json";
 import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound, LogOut, Lock, Copy } from "lucide-react";
 
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/")({
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
-    return { user: data.user, admin: await isAdmin(data.user.id) };
+    return { user: data.user, admin: await isAdmin(data.user.id), superAdmin: await isSuperAdmin(data.user.id) };
   },
   head: () => ({ meta: [
     { title: "Overview — AMB Tech Dashboard" },
@@ -45,7 +45,7 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
 }
 
 function Index() {
-  const { user, admin } = Route.useRouteContext();
+  const { user, admin, superAdmin } = Route.useRouteContext();
   const navigate = useNavigate();
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -76,6 +76,7 @@ function Index() {
             <a key={t} href="#" className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${i === 0 ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted"}`}><I className="h-4 w-4" />{t}</a>
           ))}
           {admin && <Link to="/admin" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><Lock className="h-4 w-4" />Admin dashboard</Link>}
+          {superAdmin && <Link to="/super-admin" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><Lock className="h-4 w-4" />Super admin</Link>}
           <button onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><LogOut className="h-4 w-4" />Sign out</button>
         </nav>
         <div className="mt-auto rounded-xl border border-border bg-secondary/50 p-4">

@@ -92,18 +92,21 @@ export type Database = {
       wallets: {
         Row: {
           balance: number
+          blocked: boolean
           created_at: string
           email: string | null
           user_id: string
         }
         Insert: {
           balance?: number
+          blocked?: boolean
           created_at?: string
           email?: string | null
           user_id: string
         }
         Update: {
           balance?: number
+          blocked?: boolean
           created_at?: string
           email?: string | null
           user_id?: string
@@ -173,6 +176,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      set_admin: {
+        Args: { _make: boolean; _user_id: string }
+        Returns: undefined
+      }
+      set_blocked: {
+        Args: { _blocked: boolean; _user_id: string }
+        Returns: undefined
+      }
       use_token: {
         Args: { _token: string }
         Returns: {
@@ -190,7 +201,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "super_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -318,7 +329,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "super_admin"],
     },
   },
 } as const

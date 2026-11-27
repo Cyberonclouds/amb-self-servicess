@@ -18,3 +18,8 @@ export async function isAdmin(userId: string) {
   const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin");
   return (data?.length ?? 0) > 0;
 }
+
+export async function isSuperAdmin(userId: string) {
+  const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId).eq("role", "super_admin");
+  return (data?.length ?? 0) > 0;
+}
