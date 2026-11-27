@@ -10,6 +10,10 @@ export const Route = createFileRoute("/_authenticated/super-admin")({
   head: () => ({ meta: [
     { title: "Super Admin — AMB Tech" },
     { name: "description", content: "Manage admins, users, tokens and business totals." },
+    { property: "og:title", content: "Super Admin — AMB Tech" },
+    { property: "og:description", content: "Manage AMB admins, users, tokens and business totals." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ]}),
   component: SuperAdmin,
 });

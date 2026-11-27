@@ -30,7 +30,7 @@ type Category = (typeof CATEGORIES)[number];
 // [title, description, fee, icon, colour, sub-services, category]
 const services = [
   ["Self Services", "Secure work portal & authenticator", "₦500 / session", Box, "bg-secondary text-primary", ["CAC authenticator", "Court Affidavit"], "Business"],
-  ["BVN Services", "Bank verification services", "Service charges apply", ShieldCheck, "bg-success/10 text-success", ["BVN Verification", "BVN Retrievers", "BVN Slips", "Other BVN Services"], "Identity"],
+  ["BVN Services", "Bank verification services", "From ₦60", ShieldCheck, "bg-success/10 text-success", ["BVN Verification", "BVN Modification", "BVN Retriever", "BVN Android User", "Instant BVN Retriever", "BVN Central Risk"], "Identity"],
   ["NIN Services", "Identity updates & slip retrieval", "Service charges apply", User, "bg-chart-3/10 text-chart-3", ["NIN Verification", "NIN Modifications", "NIN Instant IPE", "NIN Instant Validations", "Other NIN Services"], "Identity"],
   ["CAC Registrations", "Register your business", "Service charges apply", Building2, "bg-secondary text-primary", ["Name Reservation", "NGO Registration", "Business Registration", "Other Services"], "Business"],
   ["Newspaper Services", "Publications & notices", "Service charges apply", Newspaper, "bg-destructive/10 text-destructive", ["Change of Name", "Name Publication", "Company Publication", "Other Services"], "Business"],
@@ -119,7 +119,7 @@ function Index() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {services.filter((s) => cat === "All services" || s[6] === cat).map(([t, d, f, I, c, items]) => (
-              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}
+              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}{t === "BVN Services" && <Link to="/bvn-services" className="absolute inset-0" aria-label="Open BVN Services" />}
                 <div className={`grid h-9 w-9 place-items-center rounded-lg ${c}`}><I className="h-4 w-4" /></div>
                 <p className="mt-4 font-semibold">{t}</p><p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
                 <ul className="mt-3 space-y-1">{items.map((x) => <li key={x} className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" />{x}</li>)}</ul>

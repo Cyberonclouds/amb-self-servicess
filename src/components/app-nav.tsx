@@ -8,7 +8,7 @@ import {
 import logo from "@/assets/amb-logo.png.asset.json";
 
 type Icon = ComponentType<{ className?: string }>;
-type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin";
+type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services";
 
 export type NavItem = { label: string; icon: Icon; to?: RoutePath; desc?: string };
 export type NavGroup = { label: string; icon: Icon; items: NavItem[] };
@@ -24,7 +24,7 @@ export const NAV: NavEntry[] = [
   {
     label: "Identity Services", icon: ShieldCheck,
     items: [
-      { label: "BVN Services", icon: ShieldCheck, desc: "Verification, retrievers, slips" },
+      { label: "BVN Services", icon: ShieldCheck, to: "/bvn-services", desc: "Verification, modification, retrievers" },
       { label: "NIN Services", icon: User, desc: "Modifications, IPE, validations" },
     ],
   },
