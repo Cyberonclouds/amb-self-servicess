@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import logo from "@/assets/amb-logo.png.asset.json";
-import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle } from "lucide-react";
+import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -16,12 +16,18 @@ export const Route = createFileRoute("/")({
 
 const nav = [["Overview", LayoutGrid], ["My Wallet", Wallet], ["Self Services", Box], ["NIN Services", User], ["Data & Airtime", Smartphone], ["Electricity", Zap], ["AMB Academy", GraduationCap], ["Transactions", Clock], ["Account Settings", Settings]] as const;
 const services = [
-  ["Self Services", "Secure work portal & authenticator", "₦500 / session", Box, "bg-secondary text-primary"],
-  ["NIN Services", "Identity updates & slip retrieval", "Service charges apply", User, "bg-chart-3/10 text-chart-3"],
-  ["Data & Airtime", "Top up all major networks", "Instant delivery", Smartphone, "bg-success/10 text-success"],
-  ["Electricity", "Pay electricity bills", "Instant confirmation", Zap, "bg-chart-1/10 text-chart-1"],
-  ["AMB Academy", "Learn registration services", "Courses from free", GraduationCap, "bg-destructive/10 text-destructive"],
-  ["My Wallet", "Fund and manage your balance", "Secure payments", Wallet, "bg-gold/20 text-chart-5"],
+  ["Self Services", "Secure work portal & authenticator", "₦500 / session", Box, "bg-secondary text-primary", ["CAC authenticator", "Court Affidavit"]],
+  ["BVN Services", "Bank verification services", "Service charges apply", ShieldCheck, "bg-success/10 text-success", ["BVN Verification", "BVN Retrievers", "BVN Slips", "Other BVN Services"]],
+  ["NIN Services", "Identity updates & slip retrieval", "Service charges apply", User, "bg-chart-3/10 text-chart-3", ["NIN Verification", "NIN Modifications", "NIN Instant IPE", "NIN Instant Validations", "Other NIN Services"]],
+  ["CAC Registrations", "Register your business", "Service charges apply", Building2, "bg-secondary text-primary", ["Name Reservation", "NGO Registration", "Business Registration", "Other Services"]],
+  ["Newspaper Services", "Publications & notices", "Service charges apply", Newspaper, "bg-destructive/10 text-destructive", ["Change of Name", "Name Publication", "Company Publication", "Other Services"]],
+  ["Data", "Top up all major networks", "Instant delivery", Wifi, "bg-success/10 text-success", ["MTN", "GLO", "AIRTEL", "9MOBILE"]],
+  ["Airtime", "Recharge any network", "Instant delivery", Smartphone, "bg-destructive/10 text-destructive", ["MTN", "GLO", "AIRTEL", "9MOBILE"]],
+  ["Cable Subscriptions", "Renew your TV packages", "Instant activation", Tv, "bg-chart-1/10 text-chart-1", ["GOtv", "DStv", "Startimes", "Others"]],
+  ["Electricity Bills", "Pay electricity bills", "Instant confirmation", Zap, "bg-chart-1/10 text-chart-1", ["Prepaid", "Postpaid", "Token", "All Discos"]],
+  ["Result Checker", "Exam result pins", "Instant pins", BookOpen, "bg-chart-3/10 text-chart-3", ["NECO", "NABTEB", "WAEC", "NTAIS"]],
+  ["JAMB Services", "JAMB support services", "Service charges apply", Award, "bg-success/10 text-success", ["Result Upload", "Change Course", "Change Institution", "NTAIS"]],
+  ["AMB Academy", "Learn registration services", "Courses from free", GraduationCap, "bg-destructive/10 text-destructive", ["Registration courses"]],
 ] as const;
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -96,10 +102,11 @@ function Index() {
 
           <div className="flex items-end justify-between"><div><h3 className="text-lg font-semibold">Our services</h3><p className="text-xs text-muted-foreground">Choose a service to get started.</p></div><a href="#" className="mr-14 flex items-center text-xs font-semibold text-primary">View all <ChevronRight className="h-3 w-3" /></a></div>
           <div className="grid gap-4 md:grid-cols-3">
-            {services.map(([t, d, f, I, c]) => (
+            {services.map(([t, d, f, I, c, items]) => (
               <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}
                 <div className={`grid h-9 w-9 place-items-center rounded-lg ${c}`}><I className="h-4 w-4" /></div>
                 <p className="mt-4 font-semibold">{t}</p><p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
+                <ul className="mt-3 space-y-1">{items.map((x) => <li key={x} className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" />{x}</li>)}</ul>
                 <div className="mt-4 flex items-center justify-between"><span className="text-[11px] font-semibold text-primary">{f}</span><ChevronRight className="mr-4 h-4 w-4 text-primary" /></div>
               </Card>
             ))}
