@@ -1,6 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation } from "@tanstack/react-query";
+import { Sparkles } from "lucide-react";
+import { generateBvnGuide } from "@/lib/bvn-guide.functions";
 import { ArrowLeft, PencilLine, ChevronRight, List, Search, ShieldCheck, Wallet } from "lucide-react";
 import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
@@ -92,7 +96,33 @@ function ModificationForm() {
         <Button type="submit" className="bg-success text-primary-foreground hover:bg-success/90">Submit Modification</Button>
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       </form>
+      <CorrectionAssistant type={type} category={category} bank={bank} />
     </section>
+  );
+}
+
+function CorrectionAssistant({ type, category, bank }: { type: string; category: string; bank: string }) {
+  const [description, setDescription] = useState("");
+  const run = useServerFn(generateBvnGuide);
+  const mutation = useMutation({ mutationFn: () => run({ data: { bvnType: type, category, bank: bank || undefined, description } }) });
+  const ready = type && category && description.trim().length >= 10;
+  const result = mutation.data;
+  return (
+    <div className="space-y-4 border-t border-border p-4 sm:p-6">
+      <h4 className="flex items-center gap-2 text-sm font-semibold"><Sparkles className="h-4 w-4 text-primary" />Document checklist assistant</h4>
+      <p className="text-xs text-muted-foreground">Pick your BVN type and category above, then describe what is wrong and what it should be. Don't include your BVN number. This is free.</p>
+      <textarea aria-label="Describe your BVN correction" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1500} rows={4} placeholder="e.g. My surname is spelt Abubakar on my BVN but Abubakarr on my bank account and NIN." className="w-full rounded-md border border-input bg-background p-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-ring" />
+      <Button type="button" disabled={!ready || mutation.isPending} onClick={() => mutation.mutate()}>{mutation.isPending ? "Preparing checklist…" : "Get my checklist"}<Sparkles /></Button>
+      {mutation.isError && <p role="alert" className="text-sm text-destructive">Something went wrong. Please try again.</p>}
+      {result?.error && <p role="alert" className="text-sm text-destructive">{result.error}</p>}
+      {result?.guide && <div className="space-y-4 rounded-md bg-secondary/50 p-4 text-sm">
+        <p>{result.guide.summary}</p>
+        {result.guide.warnings.length > 0 && <div className="border-l-4 border-destructive pl-3"><p className="font-semibold text-destructive">Please note</p><ul className="mt-1 list-disc space-y-1 pl-5">{result.guide.warnings.map((w) => <li key={w}>{w}</li>)}</ul></div>}
+        <div><p className="font-semibold">Documents to prepare</p><ul className="mt-1 list-disc space-y-1 pl-5">{result.guide.documents.map((d) => <li key={d}>{d}</li>)}</ul></div>
+        <div><p className="font-semibold">Next steps</p><ol className="mt-1 list-decimal space-y-1 pl-5">{result.guide.steps.map((d) => <li key={d}>{d}</li>)}</ol></div>
+        <p className="text-xs text-muted-foreground">AI guidance — confirm with AMB staff before submitting.</p>
+      </div>}
+    </div>
   );
 }
 
