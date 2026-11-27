@@ -17,6 +17,9 @@ export const Route = createFileRoute("/auth")({
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-3 text-sm";
 
+// Demo account created in the backend so the app can be tried without signing up.
+const DEMO = { email: "demo@ambtech.com", password: "AmbTech2026!Demo" };
+
 function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"in" | "up">("in");
@@ -24,6 +27,13 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const useDemo = () => {
+    setMode("in");
+    setMsg("");
+    setEmail(DEMO.email);
+    setPassword(DEMO.password);
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setMsg(""); setBusy(true);
@@ -50,6 +60,9 @@ function AuthPage() {
         <input className={input} type="password" required minLength={6} placeholder="Password" aria-label="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button disabled={busy} className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{mode === "in" ? "Sign in" : "Create account"}</button>
         {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
+        <button type="button" onClick={useDemo} className="w-full rounded-lg border border-dashed border-primary/50 bg-primary/5 px-4 py-3 text-sm font-medium text-primary">
+          Use demo account
+        </button>
         <button type="button" className="text-xs text-primary" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(""); }}>
           {mode === "in" ? "No account? Create one" : "Have an account? Sign in"}
         </button>
