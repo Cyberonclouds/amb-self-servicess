@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { countdown, isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import logo from "@/assets/amb-logo.png.asset.json";
-import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound, LogOut, Lock, Copy } from "lucide-react";
+import { Wallet, Box, User, Smartphone, Zap, GraduationCap, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound, Copy } from "lucide-react";
+import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -24,20 +25,22 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = [["Overview", LayoutGrid], ["My Wallet", Wallet], ["Self Services", Box], ["NIN Services", User], ["Data & Airtime", Smartphone], ["Electricity", Zap], ["AMB Academy", GraduationCap], ["Transactions", Clock], ["Account Settings", Settings]] as const;
+const CATEGORIES = ["All services", "Identity", "Business", "Bills", "Education"] as const;
+type Category = (typeof CATEGORIES)[number];
+// [title, description, fee, icon, colour, sub-services, category]
 const services = [
-  ["Self Services", "Secure work portal & authenticator", "₦500 / session", Box, "bg-secondary text-primary", ["CAC authenticator", "Court Affidavit"]],
-  ["BVN Services", "Bank verification services", "Service charges apply", ShieldCheck, "bg-success/10 text-success", ["BVN Verification", "BVN Retrievers", "BVN Slips", "Other BVN Services"]],
-  ["NIN Services", "Identity updates & slip retrieval", "Service charges apply", User, "bg-chart-3/10 text-chart-3", ["NIN Verification", "NIN Modifications", "NIN Instant IPE", "NIN Instant Validations", "Other NIN Services"]],
-  ["CAC Registrations", "Register your business", "Service charges apply", Building2, "bg-secondary text-primary", ["Name Reservation", "NGO Registration", "Business Registration", "Other Services"]],
-  ["Newspaper Services", "Publications & notices", "Service charges apply", Newspaper, "bg-destructive/10 text-destructive", ["Change of Name", "Name Publication", "Company Publication", "Other Services"]],
-  ["Data", "Top up all major networks", "Instant delivery", Wifi, "bg-success/10 text-success", ["MTN", "GLO", "AIRTEL", "9MOBILE"]],
-  ["Airtime", "Recharge any network", "Instant delivery", Smartphone, "bg-destructive/10 text-destructive", ["MTN", "GLO", "AIRTEL", "9MOBILE"]],
-  ["Cable Subscriptions", "Renew your TV packages", "Instant activation", Tv, "bg-chart-1/10 text-chart-1", ["GOtv", "DStv", "Startimes", "Others"]],
-  ["Electricity Bills", "Pay electricity bills", "Instant confirmation", Zap, "bg-chart-1/10 text-chart-1", ["Prepaid", "Postpaid", "Token", "All Discos"]],
-  ["Result Checker", "Exam result pins", "Instant pins", BookOpen, "bg-chart-3/10 text-chart-3", ["NECO", "NABTEB", "WAEC", "NTAIS"]],
-  ["JAMB Services", "JAMB support services", "Service charges apply", Award, "bg-success/10 text-success", ["Result Upload", "Change Course", "Change Institution", "NTAIS"]],
-  ["AMB Academy", "Learn registration services", "Courses from free", GraduationCap, "bg-destructive/10 text-destructive", ["Registration courses"]],
+  ["Self Services", "Secure work portal & authenticator", "₦500 / session", Box, "bg-secondary text-primary", ["CAC authenticator", "Court Affidavit"], "Business"],
+  ["BVN Services", "Bank verification services", "Service charges apply", ShieldCheck, "bg-success/10 text-success", ["BVN Verification", "BVN Retrievers", "BVN Slips", "Other BVN Services"], "Identity"],
+  ["NIN Services", "Identity updates & slip retrieval", "Service charges apply", User, "bg-chart-3/10 text-chart-3", ["NIN Verification", "NIN Modifications", "NIN Instant IPE", "NIN Instant Validations", "Other NIN Services"], "Identity"],
+  ["CAC Registrations", "Register your business", "Service charges apply", Building2, "bg-secondary text-primary", ["Name Reservation", "NGO Registration", "Business Registration", "Other Services"], "Business"],
+  ["Newspaper Services", "Publications & notices", "Service charges apply", Newspaper, "bg-destructive/10 text-destructive", ["Change of Name", "Name Publication", "Company Publication", "Other Services"], "Business"],
+  ["Data", "Top up all major networks", "Instant delivery", Wifi, "bg-success/10 text-success", ["MTN", "GLO", "AIRTEL", "9MOBILE"], "Bills"],
+  ["Airtime", "Recharge any network", "Instant delivery", Smartphone, "bg-destructive/10 text-destructive", ["MTN", "GLO", "AIRTEL", "9MOBILE"], "Bills"],
+  ["Cable Subscriptions", "Renew your TV packages", "Instant activation", Tv, "bg-chart-1/10 text-chart-1", ["GOtv", "DStv", "Startimes", "Others"], "Bills"],
+  ["Electricity Bills", "Pay electricity bills", "Instant confirmation", Zap, "bg-chart-1/10 text-chart-1", ["Prepaid", "Postpaid", "Token", "All Discos"], "Bills"],
+  ["Result Checker", "Exam result pins", "Instant pins", BookOpen, "bg-chart-3/10 text-chart-3", ["NECO", "NABTEB", "WAEC", "NTAIS"], "Education"],
+  ["JAMB Services", "JAMB support services", "Service charges apply", Award, "bg-success/10 text-success", ["Result Upload", "Change Course", "Change Institution", "NTAIS"], "Education"],
+  ["AMB Academy", "Learn registration services", "Courses from free", GraduationCap, "bg-destructive/10 text-destructive", ["Registration courses"], "Education"],
 ] as const;
 
 function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
@@ -48,6 +51,7 @@ function Index() {
   const { user, admin, superAdmin } = Route.useRouteContext();
   const navigate = useNavigate();
   const [now, setNow] = useState(Date.now());
+  const [cat, setCat] = useState<Category>("All services");
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const wallet = useQuery({ queryKey: ["wallet", user.id], queryFn: async () => (await supabase.from("wallets").select("balance").eq("user_id", user.id).maybeSingle()).data });
   const works = useQuery({ queryKey: ["works", user.id], queryFn: async () => (await supabase.from("works").select("*").eq("user_id", user.id).order("created_at", { ascending: false })).data ?? [] });
@@ -58,43 +62,18 @@ function Index() {
   const userName = user.email ?? "AMB User";
   return (
     <div className="flex min-h-screen w-full">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-card p-4 lg:flex">
-        <div className="flex items-center gap-3 border-b border-border px-2 pb-4">
-          <img src={logo.url} alt="AMB Tech logo" className="h-12 w-12 rounded" />
-          <div><p className="text-lg font-bold text-brand-deep">AMB TECH</p><p className="text-xs text-muted-foreground">Digital Services Platform</p></div>
-        </div>
-        <div className="mt-4 flex items-center gap-3 px-2">
-          <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">A</div>
-          <div className="flex-1"><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">Personal Account</p></div>
-          <span className="h-2 w-2 rounded-full bg-success" />
-        </div>
-        <p className="mt-6 px-2 text-[10px] font-semibold tracking-[0.3em] text-muted-foreground">WORKSPACE</p>
-        <nav className="mt-2 space-y-1">
-          {nav.map(([t, I], i) => t === "Self Services" ? (
-            <Link key={t} to="/self-services" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><I className="h-4 w-4" />{t}</Link>
-          ) : (
-            <a key={t} href="#" className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${i === 0 ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted"}`}><I className="h-4 w-4" />{t}</a>
-          ))}
-          {admin && <Link to="/admin" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><Lock className="h-4 w-4" />Admin dashboard</Link>}
-          {superAdmin && <Link to="/super-admin" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><Lock className="h-4 w-4" />Super admin</Link>}
-          <button onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><LogOut className="h-4 w-4" />Sign out</button>
-        </nav>
-        <div className="mt-auto rounded-xl border border-border bg-secondary/50 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-accent-foreground"><HelpCircle className="h-4 w-4" />Need help?</p>
-          <p className="mt-1 text-xs text-muted-foreground">Our support team is here.</p>
-        </div>
-        <p className="mt-6 text-center text-[10px] text-muted-foreground">AMB TECH LTD · VERSION 1.0</p>
-      </aside>
+      <AppSidebar userName={userName} admin={admin} superAdmin={superAdmin} onSignOut={signOut} />
 
       <div className="flex-1 overflow-hidden">
-        <header className="flex h-[72px] items-center gap-6 border-b border-border bg-card px-8">
+        <MobileMenuBar userName={userName} admin={admin} superAdmin={superAdmin} onSignOut={signOut} />
+        <header className="hidden h-[72px] items-center gap-6 border-b border-border bg-card px-8 lg:flex">
           <p className="flex-1 text-sm text-muted-foreground">Workspace <span className="mx-2">/</span> <span className="font-semibold text-foreground">Overview</span></p>
           <div className="hidden w-52 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground md:flex"><Search className="h-3.5 w-3.5" />Search services...</div>
           <Bell className="h-4 w-4 text-muted-foreground" />
           <div className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary font-bold text-primary-foreground">A</div><div><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">Personal account</p></div></div>
         </header>
 
-        <main className="space-y-6 p-8">
+        <main className="space-y-6 p-4 md:p-8">
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-[0.3em] text-muted-foreground">THURSDAY, 26 NOVEMBER 2026</p>
@@ -124,9 +103,22 @@ function Index() {
             ))}
           </div>
 
-          <div className="flex items-end justify-between"><div><h3 className="text-lg font-semibold">Our services</h3><p className="text-xs text-muted-foreground">Choose a service to get started.</p></div><a href="#" className="mr-14 flex items-center text-xs font-semibold text-primary">View all <ChevronRight className="h-3 w-3" /></a></div>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><h3 className="text-lg font-semibold">Our services</h3><p className="text-xs text-muted-foreground">Choose a service to get started.</p></div>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="hidden sm:inline">Filter services</span>
+              <select
+                aria-label="Filter services by category"
+                value={cat}
+                onChange={(e) => setCat(e.target.value as Category)}
+                className="rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground"
+              >
+                {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+          </div>
           <div className="grid gap-4 md:grid-cols-3">
-            {services.map(([t, d, f, I, c, items]) => (
+            {services.filter((s) => cat === "All services" || s[6] === cat).map(([t, d, f, I, c, items]) => (
               <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}
                 <div className={`grid h-9 w-9 place-items-center rounded-lg ${c}`}><I className="h-4 w-4" /></div>
                 <p className="mt-4 font-semibold">{t}</p><p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
