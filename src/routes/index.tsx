@@ -1,8 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { countdown, isAdmin, naira } from "@/lib/amb";
 import logo from "@/assets/amb-logo.png.asset.json";
-import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award } from "lucide-react";
+import { LayoutGrid, Wallet, Box, User, Smartphone, Zap, GraduationCap, Clock, Settings, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, HelpCircle, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound, LogOut, Lock, Copy } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+    return { user: data.user, admin: await isAdmin(data.user.id) };
+  },
   head: () => ({ meta: [
     { title: "Overview — AMB Tech Dashboard" },
     { name: "description", content: "Manage your AMB digital services, wallet and work codes in one secure place." },
@@ -35,6 +45,17 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
 }
 
 function Index() {
+  const { user, admin } = Route.useRouteContext();
+  const navigate = useNavigate();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const wallet = useQuery({ queryKey: ["wallet", user.id], queryFn: async () => (await supabase.from("wallets").select("balance").eq("user_id", user.id).maybeSingle()).data });
+  const works = useQuery({ queryKey: ["works", user.id], queryFn: async () => (await supabase.from("works").select("*").eq("user_id", user.id).order("created_at", { ascending: false })).data ?? [] });
+  const txns = useQuery({ queryKey: ["transactions", user.id], queryFn: async () => (await supabase.from("transactions").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20)).data ?? [] });
+  const balance = wallet.data ? naira(wallet.data.balance) : "—";
+  const activeCount = (works.data ?? []).filter((w) => new Date(w.expires_at).getTime() > now && w.uses_left > 0).length;
+  const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); };
+  const userName = user.email ?? "AMB User";
   return (
     <div className="flex min-h-screen w-full">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-card p-4 lg:flex">
@@ -44,7 +65,7 @@ function Index() {
         </div>
         <div className="mt-4 flex items-center gap-3 px-2">
           <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">A</div>
-          <div className="flex-1"><p className="text-sm font-semibold">AMB User</p><p className="text-xs text-muted-foreground">Personal Account</p></div>
+          <div className="flex-1"><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">Personal Account</p></div>
           <span className="h-2 w-2 rounded-full bg-success" />
         </div>
         <p className="mt-6 px-2 text-[10px] font-semibold tracking-[0.3em] text-muted-foreground">WORKSPACE</p>
@@ -54,6 +75,8 @@ function Index() {
           ) : (
             <a key={t} href="#" className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${i === 0 ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground hover:bg-muted"}`}><I className="h-4 w-4" />{t}</a>
           ))}
+          {admin && <Link to="/admin" className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><Lock className="h-4 w-4" />Admin dashboard</Link>}
+          <button onClick={signOut} className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><LogOut className="h-4 w-4" />Sign out</button>
         </nav>
         <div className="mt-auto rounded-xl border border-border bg-secondary/50 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-accent-foreground"><HelpCircle className="h-4 w-4" />Need help?</p>
@@ -67,14 +90,14 @@ function Index() {
           <p className="flex-1 text-sm text-muted-foreground">Workspace <span className="mx-2">/</span> <span className="font-semibold text-foreground">Overview</span></p>
           <div className="hidden w-52 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground md:flex"><Search className="h-3.5 w-3.5" />Search services...</div>
           <Bell className="h-4 w-4 text-muted-foreground" />
-          <div className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary font-bold text-primary-foreground">A</div><div><p className="text-sm font-semibold">AMB User</p><p className="text-xs text-muted-foreground">Personal account</p></div></div>
+          <div className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary font-bold text-primary-foreground">A</div><div><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">Personal account</p></div></div>
         </header>
 
         <main className="space-y-6 p-8">
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-[0.3em] text-muted-foreground">THURSDAY, 26 NOVEMBER 2026</p>
-              <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold">Good evening, AMB User <Sparkles className="h-6 w-6" /></h1>
+              <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold">Welcome back <Sparkles className="h-6 w-6" /></h1>
               <p className="mt-2 text-sm text-muted-foreground">Manage your digital services, track work and stay in control.</p>
             </div>
             <button className="z-10 flex items-center gap-2 rounded-lg bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground shadow-lg"><Plus className="h-4 w-4" />Start a service</button>
@@ -95,7 +118,7 @@ function Index() {
           </section>
 
           <div className="grid gap-4 md:grid-cols-3">
-            {[["Available balance", "₦12,500", "● Wallet active", Wallet, "bg-secondary text-primary", "text-success"], ["Account type", "Personal Account", "Upgrade available", Briefcase, "bg-gold/20 text-chart-5", "text-muted-foreground"], ["Active work codes", "0", "Track your applications", FileText, "bg-chart-3/10 text-chart-3", "text-muted-foreground"]].map(([l, v, s, I, c, sc]: any) => (
+            {[["Available balance", balance, "● Wallet active", Wallet, "bg-secondary text-primary", "text-success"], ["Account type", "Personal Account", "Upgrade available", Briefcase, "bg-gold/20 text-chart-5", "text-muted-foreground"], ["Active work codes", String(activeCount), "Track your applications", FileText, "bg-chart-3/10 text-chart-3", "text-muted-foreground"]].map(([l, v, s, I, c, sc]: any) => (
               <Card key={l} className="flex items-center gap-4 p-4"><div className={`grid h-10 w-10 place-items-center rounded-lg ${c}`}><I className="h-5 w-5" /></div><div><p className="text-[11px] text-muted-foreground">{l}</p><p className="text-lg font-bold">{v}</p><p className={`text-[11px] ${sc}`}>{s}</p></div></Card>
             ))}
           </div>
@@ -112,9 +135,30 @@ function Index() {
             ))}
           </div>
 
+          <Card className="p-5"><h3 className="flex items-center gap-2 text-lg font-semibold"><KeyRound className="h-4 w-4 text-primary" />My access tokens</h3><p className="text-xs text-muted-foreground">Use a token in Self Services to reopen previous work without a charge.</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              {(works.data ?? []).map((w) => (
+                <div key={w.id} className="rounded-lg border border-border p-4">
+                  <div className="flex items-center gap-2"><p className="text-lg font-bold tracking-widest text-primary">{w.token}</p><button aria-label={`Copy token ${w.token}`} onClick={() => navigator.clipboard.writeText(w.token)}><Copy className="h-3.5 w-3.5 text-muted-foreground" /></button></div>
+                  <p className="mt-1 text-xs font-semibold">{w.service}{w.type ? ` · ${w.type}` : ""} — {w.name}</p>
+                  <p className="mt-2 text-[11px] text-muted-foreground">Expires in: <b>{countdown(new Date(w.expires_at).getTime() - now)}</b> · Uses left: <b>{w.uses_left} of 3</b></p>
+                </div>
+              ))}
+              {works.data?.length === 0 && <p className="text-xs text-muted-foreground">No tokens yet. Start a new work in Self Services.</p>}
+            </div>
+          </Card>
+
           <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
-            <Card className="p-5"><h3 className="text-lg font-semibold">Recent activity</h3><p className="text-xs text-muted-foreground">Your latest wallet transactions</p>
-              <div className="mt-6 flex items-center justify-between pr-12"><div><p className="flex items-center gap-3 text-xs font-semibold"><ArrowDown className="h-3 w-3" />Wallet opening balance</p><p className="ml-4 mt-2 text-[11px] text-muted-foreground">Today · Wallet</p></div><span className="text-sm font-semibold text-success">+₦12,500</span></div>
+            <Card className="p-5"><h3 className="text-lg font-semibold">Transaction history</h3><p className="text-xs text-muted-foreground">Every service you used, with its fee</p>
+              <div className="mt-4 space-y-3">
+                {(txns.data ?? []).map((t) => (
+                  <div key={t.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border pb-3 last:border-0">
+                    <div className="min-w-0"><p className="flex items-center gap-2 text-xs font-semibold"><ArrowDown className="h-3 w-3 shrink-0" /><span className="truncate">{t.service} · {t.description}</span></p><p className="ml-5 mt-1 text-[11px] text-muted-foreground">{new Date(t.created_at).toLocaleString()}</p></div>
+                    <span className={`text-sm font-semibold ${t.amount < 0 ? "text-destructive" : "text-success"}`}>{t.amount > 0 ? "+" : ""}{naira(t.amount)}</span>
+                  </div>
+                ))}
+                {txns.data?.length === 0 && <p className="text-xs text-muted-foreground">No transactions yet.</p>}
+              </div>
             </Card>
             <Card className="bg-secondary/40 p-5"><p className="flex items-center gap-2 text-[10px] font-semibold text-primary"><Circle className="h-2 w-2" />ACCOUNT BENEFITS</p><h3 className="mt-4 text-lg font-bold">Unlock your agent tools</h3><p className="mt-3 max-w-sm text-xs text-muted-foreground">Become an Accredited Agent to access call-card conversion service and agent-only tools.</p><button className="mt-3 flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Become an agent <ArrowUpRight className="h-3 w-3" /></button></Card>
           </div>

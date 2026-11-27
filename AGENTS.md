@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Wallet charges, token creation and token use run only in the `create_work` / `use_token` database functions; why: the browser must not change balances or read portal credentials directly.
+- Portal credentials (`portals` table) are admin-only under RLS; users receive them only from those functions.
+- The first account to sign up becomes admin (signup trigger); roles live in `user_roles`.
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate); `/` checks the session itself.

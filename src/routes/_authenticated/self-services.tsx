@@ -1,0 +1,137 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, ExternalLink, ShieldCheck, Copy, KeyRound } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { CAC_TYPES, SELF_SERVICES, SESSION_FEE, type Access } from "@/lib/amb";
+
+export const Route = createFileRoute("/_authenticated/self-services")({
+  head: () => ({ meta: [
+    { title: "Self Services Authenticator — AMB Tech" },
+    { name: "description", content: "Get your authenticator code, login details and portal link for CAC and Court Affidavit work." },
+    { property: "og:title", content: "Self Services Authenticator — AMB Tech" },
+    { property: "og:description", content: "Get your authenticator code, login details and portal link for CAC and Court Affidavit work." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ]}),
+  component: SelfServices,
+});
+
+const btn = "rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50";
+const opt = (on: boolean) => `rounded-lg border p-3 text-left text-sm font-semibold ${on ? "border-primary bg-secondary text-primary" : "border-border hover:bg-muted"}`;
+const input = "w-full rounded-lg border border-input bg-background px-3 py-3 text-sm";
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+      <div className="min-w-0"><p className="text-[11px] text-muted-foreground">{label}</p><p className="truncate font-semibold">{value || "Not set yet"}</p></div>
+      {value && <button aria-label={`Copy ${label}`} onClick={() => navigator.clipboard.writeText(value)}><Copy className="h-4 w-4 text-muted-foreground" /></button>}
+    </div>
+  );
+}
+
+function SelfServices() {
+  const qc = useQueryClient();
+  const [mode, setMode] = useState<"ask" | "new" | "old" | "auth">("ask");
+  const [service, setService] = useState("");
+  const [type, setType] = useState("");
+  const [name, setName] = useState("");
+  const [token, setToken] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [access, setAccess] = useState<Access | null>(null);
+
+  const finish = (data: Access[] | null, err: { message: string } | null) => {
+    setBusy(false);
+    qc.invalidateQueries();
+    if (err) return setError(err.message);
+    const a = data?.[0];
+    if (a) { setAccess(a); setMode("auth"); }
+  };
+  const submitNew = async () => {
+    setError("");
+    if (!confirm(`₦${SESSION_FEE} will be deducted from your wallet. Continue?`)) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc("create_work", { _service: service, _type: service === "CAC" ? type : "", _name: name.trim() });
+    finish(data as Access[] | null, error);
+  };
+  const submitOld = async () => {
+    setError(""); setBusy(true);
+    const { data, error } = await supabase.rpc("use_token", { _token: token });
+    finish(data as Access[] | null, error);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-4 md:px-8">
+        <Link to="/" aria-label="Back to dashboard" className="text-muted-foreground"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="flex-1 text-lg font-bold">Self Services · Authenticator</h1>
+      </header>
+      <main className="mx-auto max-w-xl space-y-4 p-4 md:p-8">
+        <div className="flex gap-3 rounded-xl border border-border bg-secondary/50 p-4 text-xs text-accent-foreground">
+          <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
+          <p>For your security, all your transactions and activities on this page are being recorded.</p>
+        </div>
+
+        {mode === "ask" && (
+          <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 p-4">
+            <div className="w-full max-w-sm rounded-2xl bg-card p-6">
+              <h2 className="text-lg font-bold">What would you like to do?</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Start a new work (₦{SESSION_FEE}) or continue a previous work with your token from your dashboard.</p>
+              <div className="mt-5 grid gap-3">
+                <button className={btn} onClick={() => setMode("new")}>New work</button>
+                <button className="rounded-lg border border-border px-4 py-3 text-sm font-semibold" onClick={() => setMode("old")}>Previous work</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {mode === "new" && (
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+            <p className="text-sm font-semibold">Select service</p>
+            <div className="grid grid-cols-2 gap-3">
+              {SELF_SERVICES.map((s) => <button key={s} className={opt(service === s)} onClick={() => { setService(s); setType(""); }}>{s}</button>)}
+            </div>
+            {service === "CAC" && <>
+              <p className="text-sm font-semibold">Type of CAC</p>
+              <div className="grid grid-cols-2 gap-3">{CAC_TYPES.map((t) => <button key={t} className={opt(type === t)} onClick={() => setType(t)}>{t}</button>)}</div>
+            </>}
+            {(service === "Court Affidavit" || type) && <>
+              <p className="text-sm font-semibold">{service === "CAC" ? "Company name (first registration name)" : "Name of affidavit"}</p>
+              <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder={service === "CAC" ? "e.g. Sunrise Ventures" : "e.g. Change of Name"} />
+              <button className={`${btn} w-full`} disabled={!name.trim() || busy} onClick={submitNew}>Pay ₦{SESSION_FEE} & get access</button>
+            </>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <button className="text-xs text-muted-foreground" onClick={() => { setMode("ask"); setError(""); }}>← Back</button>
+          </div>
+        )}
+
+        {mode === "old" && (
+          <div className="space-y-4 rounded-xl border border-border bg-card p-5">
+            <p className="text-sm font-semibold">Enter your token</p>
+            <p className="text-xs text-muted-foreground">You can find your tokens on your dashboard under "My access tokens".</p>
+            <input className={input} value={token} onChange={(e) => setToken(e.target.value)} placeholder="AMB-XXXXXX" />
+            <button className={`${btn} w-full`} disabled={!token.trim() || busy} onClick={submitOld}>Continue (no charge)</button>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            <button className="text-xs text-muted-foreground" onClick={() => { setMode("ask"); setError(""); }}>← Back</button>
+          </div>
+        )}
+
+        {mode === "auth" && access && (
+          <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+            <p className="text-xs text-muted-foreground">{access.service}{access.type ? ` · ${access.type}` : ""}</p>
+            <p className="font-semibold">{access.name}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Authenticator code</p>
+            <p className="text-4xl font-bold tracking-[0.3em] text-primary">{access.otp_code || "------"}</p>
+            <Field label="Username" value={access.username} />
+            <Field label="Password" value={access.password} />
+            {access.url
+              ? <a href={access.url} target="_blank" rel="noreferrer" className={`${btn} flex items-center justify-center gap-2`}>Open {access.service} portal <ExternalLink className="h-4 w-4" /></a>
+              : <p className="text-sm text-muted-foreground">The portal link has not been added yet.</p>}
+            <p className="flex items-center gap-2 rounded-lg bg-secondary/50 p-3 text-xs text-accent-foreground"><KeyRound className="h-4 w-4 shrink-0 text-primary" />Your access token is saved on your dashboard.</p>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,70 @@
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { isAdmin, naira } from "@/lib/amb";
+
+export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: async ({ context }) => { if (!(await isAdmin(context.user.id))) throw redirect({ to: "/" }); },
+  head: () => ({ meta: [
+    { title: "Admin — AMB Tech" },
+    { name: "description", content: "Manage authenticator portals and view all transactions." },
+    { property: "og:title", content: "Admin — AMB Tech" },
+    { property: "og:description", content: "Manage authenticator portals and view all transactions." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ]}),
+  component: Admin,
+});
+
+type Portal = { service: string; url: string; otp_code: string; username: string; password: string };
+const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
+
+function PortalForm({ p }: { p: Portal }) {
+  const qc = useQueryClient();
+  const [f, setF] = useState(p);
+  const [msg, setMsg] = useState("");
+  useEffect(() => setF(p), [p]);
+  const save = async () => {
+    setMsg("");
+    const { error } = await supabase.from("portals").update({ url: f.url, otp_code: f.otp_code, username: f.username, password: f.password, updated_at: new Date().toISOString() }).eq("service", p.service);
+    setMsg(error ? error.message : "Saved");
+    qc.invalidateQueries({ queryKey: ["portals"] });
+  };
+  const row = (k: keyof Omit<Portal, "service">, label: string) => (
+    <label className="block text-xs font-semibold">{label}<input className={`${input} mt-1`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
+  );
+  return (
+    <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+      <p className="font-semibold">{p.service}</p>
+      {row("url", "Website link")}{row("otp_code", "Authenticator code")}{row("username", "Username")}{row("password", "Password")}
+      <button onClick={save} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Save {p.service}</button>
+      {msg && <p className="text-xs text-muted-foreground">{msg}</p>}
+    </div>
+  );
+}
+
+function Admin() {
+  const portals = useQuery({ queryKey: ["portals"], queryFn: async () => (await supabase.from("portals").select("*").order("service")).data ?? [] });
+  const txns = useQuery({ queryKey: ["all-transactions"], queryFn: async () => (await supabase.from("transactions").select("*").order("created_at", { ascending: false }).limit(200)).data ?? [] });
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-4 md:px-8">
+        <Link to="/" aria-label="Back to dashboard" className="text-muted-foreground"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="text-lg font-bold">Admin dashboard</h1>
+      </header>
+      <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
+        <section><h2 className="mb-3 text-lg font-semibold">Authenticator portals</h2>
+          <div className="grid gap-4 md:grid-cols-2">{portals.data?.map((p) => <PortalForm key={p.service} p={p} />)}</div>
+        </section>
+        <section className="rounded-xl border border-border bg-card p-5"><h2 className="text-lg font-semibold">All transactions</h2>
+          <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs">
+            <thead className="text-muted-foreground"><tr><th className="py-2">Date</th><th>User</th><th>Service</th><th>Details</th><th className="text-right">Fee</th></tr></thead>
+            <tbody>{txns.data?.map((t) => <tr key={t.id} className="border-t border-border"><td className="py-2 pr-3">{new Date(t.created_at).toLocaleString()}</td><td className="pr-3">{t.user_email}</td><td className="pr-3 font-semibold">{t.service}</td><td className="pr-3">{t.description}</td><td className="text-right">{naira(t.amount)}</td></tr>)}</tbody>
+          </table></div>
+        </section>
+      </main>
+    </div>
+  );
+}
