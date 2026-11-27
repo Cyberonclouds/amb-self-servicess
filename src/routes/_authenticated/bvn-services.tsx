@@ -1,12 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, List, Search, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, PencilLine, ChevronRight, List, Search, ShieldCheck, Wallet } from "lucide-react";
 import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, isSuperAdmin, naira } from "@/lib/amb";
-import { BVN_SERVICES, BVN_VERIFICATIONS, isValidBvn } from "@/lib/bvn";
+import { BVN_MOD_BANKS, BVN_MOD_CATEGORIES, BVN_MOD_INSTRUCTIONS, BVN_SERVICES, BVN_VERIFICATIONS, isValidBvn, type BvnModType } from "@/lib/bvn";
 
 const accountOptions = (userId: string) => queryOptions({
   queryKey: ["bvn-account", userId],
@@ -60,6 +60,42 @@ function VerificationForm({ option, index }: { option: (typeof BVN_VERIFICATIONS
   );
 }
 
+function ModificationForm() {
+  const [type, setType] = useState<BvnModType | "">("");
+  const [bank, setBank] = useState("");
+  const [category, setCategory] = useState("");
+  const [bvn, setBvn] = useState("");
+  const [message, setMessage] = useState("");
+  const field = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-ring";
+  const fee = type ? BVN_MOD_CATEGORIES[type].find((c) => c.name === category)?.fee : undefined;
+  return (
+    <section className="overflow-hidden rounded-lg border border-border bg-card">
+      <h3 className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-primary-foreground" style={{ background: "linear-gradient(90deg,#f59e0b,#d97706)" }}><PencilLine className="h-4 w-4" />BVN Modification</h3>
+      <form className="space-y-5 p-4 sm:p-6" onSubmit={(event) => {
+        event.preventDefault();
+        if (!type || !category || (type === "BANK BVN" && !bank)) return setMessage("Choose the BVN type, bank and modification category.");
+        if (!isValidBvn(bvn)) return setMessage("Enter a valid 11-digit BVN number.");
+        setMessage("BVN modification is not available yet. No wallet charge has been made.");
+      }}>
+        {type === "BANK BVN" && <div className="border-l-4 border-amber-500 bg-amber-50 p-4 text-amber-950"><p className="font-semibold">Bank BVN Modification Instructions</p><p className="mt-2 text-xs leading-relaxed">{BVN_MOD_INSTRUCTIONS}</p></div>}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2"><label htmlFor="mod-type" className="block text-xs font-medium">BVN Type</label>
+            <select id="mod-type" value={type} onChange={(e) => { setType(e.target.value as BvnModType | ""); setCategory(""); setBank(""); setMessage(""); }} className={field}><option value="">Select BVN Type</option>{Object.keys(BVN_MOD_CATEGORIES).map((t) => <option key={t}>{t}</option>)}</select></div>
+          <div className="space-y-2"><span className="block text-xs font-medium">Modification Category</span>
+            {type === "BANK BVN" && <><label htmlFor="mod-bank" className="block text-xs text-muted-foreground">Available Banks</label><select id="mod-bank" value={bank} onChange={(e) => { setBank(e.target.value); setMessage(""); }} className={field}><option value="">Select bank</option>{BVN_MOD_BANKS.map((b) => <option key={b}>{b}</option>)}</select></>}
+            <select aria-label="Modification category" disabled={!type} value={category} onChange={(e) => { setCategory(e.target.value); setMessage(""); }} className={field}><option value="">{type === "CAFE BVN" ? "Choose Cafe BVN Modification Category" : "Choose Bank BVN Modification Category"}</option>{type && BVN_MOD_CATEGORIES[type].map((c) => <option key={c.name} value={c.name}>{c.name} ({naira(c.fee)})</option>)}</select>
+          </div>
+        </div>
+        <div className="space-y-2"><label htmlFor="mod-bvn" className="block text-xs font-medium">BVN Number <span className="text-destructive">*</span></label>
+          <input id="mod-bvn" inputMode="numeric" autoComplete="off" maxLength={11} placeholder="Enter 11-digit BVN" value={bvn} onChange={(e) => { setBvn(e.target.value); setMessage(""); }} className={field} /></div>
+        {fee !== undefined && <p className="text-sm">Fee: <span className="font-bold text-success">{naira(fee)}</span></p>}
+        <Button type="submit" className="bg-success text-primary-foreground hover:bg-success/90">Submit Modification</Button>
+        {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
+      </form>
+    </section>
+  );
+}
+
 function BvnPage() {
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(accountOptions(user.id));
@@ -97,10 +133,10 @@ function BvnPage() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2">{BVN_SERVICES.map((name) => <Button key={name} variant="outline" onClick={() => setSelected(name)} className="justify-start bg-card text-xs"><ChevronRight />{name}</Button>)}</div>
           </section> : <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">{selected}</h2><Button variant="ghost" size="sm" onClick={() => setSelected(null)}><ArrowLeft />All BVN services</Button></div>
-            {selected === "BVN Verification" ? BVN_VERIFICATIONS.map((option, index) => <VerificationForm key={option.name} option={option} index={index} />) : <p role="status" className="border-l-2 border-primary bg-secondary/50 p-4 text-sm text-muted-foreground">{selected} is not available yet. No wallet charge has been made.</p>}
+            {selected === "BVN Verification" ? BVN_VERIFICATIONS.map((option, index) => <VerificationForm key={option.name} option={option} index={index} />) : selected === "BVN Modification" ? <ModificationForm /> : <p role="status" className="border-l-2 border-primary bg-secondary/50 p-4 text-sm text-muted-foreground">{selected} is not available yet. No wallet charge has been made.</p>}
           </section>}
           <section className="border-t border-border pt-6">
-            <h2 className="text-center text-lg font-semibold">{selected === "BVN Verification" ? "BVN Verification Transaction History" : "BVN Transaction History"}</h2>
+            <h2 className="text-center text-lg font-semibold">{selected === "BVN Modification" ? "BVN Modification Transaction History" : selected === "BVN Verification" ? "BVN Verification Transaction History" : "BVN Transaction History"}</h2>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <label className="flex items-center gap-2 text-xs text-muted-foreground"><select aria-label="Entries per page" value={size} onChange={(event) => { setSize(Number(event.target.value)); setPage(0); }} className="rounded-md border border-input bg-card p-2">{[10, 25, 50].map((value) => <option key={value}>{value}</option>)}</select>entries per page</label>
               <label className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">Search:<input aria-label="Search BVN transactions" value={search} onChange={(event) => { setSearch(event.target.value); setPage(0); }} className="h-9 w-40 rounded-md border border-input bg-card px-2" /></label>
