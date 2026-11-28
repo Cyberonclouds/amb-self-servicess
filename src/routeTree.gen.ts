@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBvnServicesRouteImport } from './routes/_authenticated/bvn-services'
+import { Route as AuthenticatedNinServicesRouteImport } from './routes/_authenticated/nin-services'
 import { Route as AuthenticatedSelfServicesRouteImport } from './routes/_authenticated/self-services'
 import { Route as AuthenticatedSuperAdminRouteImport } from './routes/_authenticated/super-admin'
 
@@ -42,6 +43,12 @@ const AuthenticatedBvnServicesRoute =
     path: '/bvn-services',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNinServicesRoute =
+  AuthenticatedNinServicesRouteImport.update({
+    id: '/nin-services',
+    path: '/nin-services',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSelfServicesRoute =
   AuthenticatedSelfServicesRouteImport.update({
     id: '/self-services',
@@ -59,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/nin-services': typeof AuthenticatedNinServicesRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
 }
@@ -67,6 +75,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/nin-services': typeof AuthenticatedNinServicesRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
 }
@@ -77,6 +86,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/_authenticated/nin-services': typeof AuthenticatedNinServicesRoute
   '/_authenticated/self-services': typeof AuthenticatedSelfServicesRoute
   '/_authenticated/super-admin': typeof AuthenticatedSuperAdminRoute
 }
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bvn-services'
+    | '/nin-services'
     | '/self-services'
     | '/super-admin'
   fileRoutesByTo: FileRoutesByTo
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bvn-services'
+    | '/nin-services'
     | '/self-services'
     | '/super-admin'
   id:
@@ -104,6 +116,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/bvn-services'
+    | '/_authenticated/nin-services'
     | '/_authenticated/self-services'
     | '/_authenticated/super-admin'
   fileRoutesById: FileRoutesById
@@ -151,6 +164,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBvnServicesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/nin-services': {
+      id: '/_authenticated/nin-services'
+      path: '/nin-services'
+      fullPath: '/nin-services'
+      preLoaderRoute: typeof AuthenticatedNinServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/self-services': {
       id: '/_authenticated/self-services'
       path: '/self-services'
@@ -171,6 +191,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBvnServicesRoute: typeof AuthenticatedBvnServicesRoute
+  AuthenticatedNinServicesRoute: typeof AuthenticatedNinServicesRoute
   AuthenticatedSelfServicesRoute: typeof AuthenticatedSelfServicesRoute
   AuthenticatedSuperAdminRoute: typeof AuthenticatedSuperAdminRoute
 }
@@ -178,6 +199,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBvnServicesRoute: AuthenticatedBvnServicesRoute,
+  AuthenticatedNinServicesRoute: AuthenticatedNinServicesRoute,
   AuthenticatedSelfServicesRoute: AuthenticatedSelfServicesRoute,
   AuthenticatedSuperAdminRoute: AuthenticatedSuperAdminRoute,
 }

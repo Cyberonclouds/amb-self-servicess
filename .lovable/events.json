@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.bvn_mod_category_selected": {
+      "event_schema_version": 1,
+      "description": "A customer chose a BVN modification category.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bvn_type": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bvn_type",
+          "category"
+        ],
+        "type": "object"
+      }
+    },
+    "project.bvn_mod_form_started": {
+      "event_schema_version": 1,
+      "description": "A customer first interacted with the BVN Modification form.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "project.bvn_mod_submitted": {
+      "event_schema_version": 1,
+      "description": "A valid BVN Modification request was submitted.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bank": {
+            "type": "string"
+          },
+          "bvn_type": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "bvn_type",
+          "category",
+          "bank",
+          "fee"
+        ],
+        "type": "object"
+      }
+    },
+    "project.bvn_mod_validation_error": {
+      "event_schema_version": 1,
+      "description": "The BVN Modification form was submitted with missing selections or an invalid BVN.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "bvn_type": {
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "missing_selection",
+              "invalid_bvn"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "bvn_type"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

@@ -119,7 +119,7 @@ function Index() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {services.filter((s) => cat === "All services" || s[6] === cat).map(([t, d, f, I, c, items]) => (
-              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}{t === "BVN Services" && <Link to="/bvn-services" className="absolute inset-0" aria-label="Open BVN Services" />}
+              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}{t === "BVN Services" && <Link to="/bvn-services" className="absolute inset-0" aria-label="Open BVN Services" />}{t === "NIN Services" && <Link to="/nin-services" className="absolute inset-0" aria-label="Open NIN Services" />}
                 <div className={`grid h-9 w-9 place-items-center rounded-lg ${c}`}><I className="h-4 w-4" /></div>
                 <p className="mt-4 font-semibold">{t}</p><p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
                 <ul className="mt-3 space-y-1">{items.map((x) => <li key={x} className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" />{x}</li>)}</ul>

@@ -70,6 +70,8 @@ function ModificationForm() {
   const [category, setCategory] = useState("");
   const [bvn, setBvn] = useState("");
   const [message, setMessage] = useState("");
+  const [started, setStarted] = useState(false);
+  const markStart = () => { if (!started) { setStarted(true); window.__lovableEvents?.track?.("project.bvn_mod_form_started", {}); } };
   const field = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-ring";
   const fee = type ? BVN_MOD_CATEGORIES[type].find((c) => c.name === category)?.fee : undefined;
   return (
@@ -77,21 +79,22 @@ function ModificationForm() {
       <h3 className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-primary-foreground" style={{ background: "linear-gradient(90deg,#f59e0b,#d97706)" }}><PencilLine className="h-4 w-4" />BVN Modification</h3>
       <form className="space-y-5 p-4 sm:p-6" onSubmit={(event) => {
         event.preventDefault();
-        if (!type || !category || (type === "BANK BVN" && !bank)) return setMessage("Choose the BVN type, bank and modification category.");
-        if (!isValidBvn(bvn)) return setMessage("Enter a valid 11-digit BVN number.");
+        if (!type || !category || (type === "BANK BVN" && !bank)) { window.__lovableEvents?.track?.("project.bvn_mod_validation_error", { reason: "missing_selection", bvn_type: type || "none" }); return setMessage("Choose the BVN type, bank and modification category."); }
+        if (!isValidBvn(bvn)) { window.__lovableEvents?.track?.("project.bvn_mod_validation_error", { reason: "invalid_bvn", bvn_type: type }); return setMessage("Enter a valid 11-digit BVN number."); }
+        window.__lovableEvents?.track?.("project.bvn_mod_submitted", { bvn_type: type, category, bank: bank || "none", fee: fee ?? 0 });
         setMessage("BVN modification is not available yet. No wallet charge has been made.");
       }}>
         {type === "BANK BVN" && <div className="border-l-4 border-amber-500 bg-amber-50 p-4 text-amber-950"><p className="font-semibold">Bank BVN Modification Instructions</p><p className="mt-2 text-xs leading-relaxed">{BVN_MOD_INSTRUCTIONS}</p></div>}
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2"><label htmlFor="mod-type" className="block text-xs font-medium">BVN Type</label>
-            <select id="mod-type" value={type} onChange={(e) => { setType(e.target.value as BvnModType | ""); setCategory(""); setBank(""); setMessage(""); }} className={field}><option value="">Select BVN Type</option>{Object.keys(BVN_MOD_CATEGORIES).map((t) => <option key={t}>{t}</option>)}</select></div>
+            <select id="mod-type" value={type} onChange={(e) => { markStart(); setType(e.target.value as BvnModType | ""); setCategory(""); setBank(""); setMessage(""); }} className={field}><option value="">Select BVN Type</option>{Object.keys(BVN_MOD_CATEGORIES).map((t) => <option key={t}>{t}</option>)}</select></div>
           <div className="space-y-2"><span className="block text-xs font-medium">Modification Category</span>
             {type === "BANK BVN" && <><label htmlFor="mod-bank" className="block text-xs text-muted-foreground">Available Banks</label><select id="mod-bank" value={bank} onChange={(e) => { setBank(e.target.value); setMessage(""); }} className={field}><option value="">Select bank</option>{BVN_MOD_BANKS.map((b) => <option key={b}>{b}</option>)}</select></>}
-            <select aria-label="Modification category" disabled={!type} value={category} onChange={(e) => { setCategory(e.target.value); setMessage(""); }} className={field}><option value="">{type === "CAFE BVN" ? "Choose Cafe BVN Modification Category" : "Choose Bank BVN Modification Category"}</option>{type && BVN_MOD_CATEGORIES[type].map((c) => <option key={c.name} value={c.name}>{c.name} ({naira(c.fee)})</option>)}</select>
+            <select aria-label="Modification category" disabled={!type} value={category} onChange={(e) => { markStart(); setCategory(e.target.value); setMessage(""); if (e.target.value) window.__lovableEvents?.track?.("project.bvn_mod_category_selected", { bvn_type: type, category: e.target.value }); }} className={field}><option value="">{type === "CAFE BVN" ? "Choose Cafe BVN Modification Category" : "Choose Bank BVN Modification Category"}</option>{type && BVN_MOD_CATEGORIES[type].map((c) => <option key={c.name} value={c.name}>{c.name} ({naira(c.fee)})</option>)}</select>
           </div>
         </div>
         <div className="space-y-2"><label htmlFor="mod-bvn" className="block text-xs font-medium">BVN Number <span className="text-destructive">*</span></label>
-          <input id="mod-bvn" inputMode="numeric" autoComplete="off" maxLength={11} placeholder="Enter 11-digit BVN" value={bvn} onChange={(e) => { setBvn(e.target.value); setMessage(""); }} className={field} /></div>
+          <input id="mod-bvn" inputMode="numeric" autoComplete="off" maxLength={11} placeholder="Enter 11-digit BVN" value={bvn} onChange={(e) => { markStart(); setBvn(e.target.value); setMessage(""); }} className={field} /></div>
         {fee !== undefined && <p className="text-sm">Fee: <span className="font-bold text-success">{naira(fee)}</span></p>}
         <Button type="submit" className="bg-success text-primary-foreground hover:bg-success/90">Submit Modification</Button>
         {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
