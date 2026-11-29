@@ -29,6 +29,8 @@ export const Route = createFileRoute("/_authenticated/nin-services")({
     { name: "description", content: "NIN verification, modification, IPE, validation and personalization on your AMB dashboard." },
     { property: "og:title", content: "NIN Services — AMB Communication Tech Ltd" },
     { property: "og:description", content: "Access AMB NIN services and your NIN transaction history." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
   ] }),
   component: NinPage,
 });

@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const SESSION_FEE = 500;
 export const SELF_SERVICES = ["CAC", "Court Affidavit"] as const;
-export const CAC_TYPES = ["Business Name", "Limited Liability", "NGO", "PLC"];
+export { CAC_TYPES } from "./self-services";
 
 export type Access = { token: string; service: string; type: string | null; name: string; expires_at: string; uses_left: number; url: string; otp_code: string; username: string; password: string };
 

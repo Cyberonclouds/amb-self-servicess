@@ -14,6 +14,32 @@ export type Database = {
   }
   public: {
     Tables: {
+      authenticator_sessions: {
+        Row: {
+          expires_at: string
+          user_id: string
+          work_id: string
+        }
+        Insert: {
+          expires_at: string
+          user_id: string
+          work_id: string
+        }
+        Update: {
+          expires_at?: string
+          user_id?: string
+          work_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "authenticator_sessions_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: true
+            referencedRelation: "works"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       portals: {
         Row: {
           otp_code: string
@@ -154,6 +180,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      authenticator_secret: {
+        Args: { _token: string; _user_id: string }
+        Returns: string
+      }
       create_work: {
         Args: { _name: string; _service: string; _type: string }
         Returns: {

@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, naira } from "@/lib/amb";
+import { Button } from "@/components/ui/button";
+import { isValidAuthenticatorKey, normalizeAuthenticatorKey } from "@/lib/self-services";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => { if (!(await isAdmin(context.user.id))) throw redirect({ to: "/" }); },
@@ -28,18 +30,22 @@ function PortalForm({ p }: { p: Portal }) {
   useEffect(() => setF(p), [p]);
   const save = async () => {
     setMsg("");
-    const { error } = await supabase.from("portals").update({ url: f.url, otp_code: f.otp_code, username: f.username, password: f.password, updated_at: new Date().toISOString() }).eq("service", p.service);
+    if (f.otp_code.trim() && !isValidAuthenticatorKey(f.otp_code)) {
+      setMsg("Enter a valid authenticator secret key, not a six-digit code.");
+      return;
+    }
+    const { error } = await supabase.from("portals").update({ url: f.url, otp_code: normalizeAuthenticatorKey(f.otp_code), username: f.username, password: f.password, updated_at: new Date().toISOString() }).eq("service", p.service);
     setMsg(error ? error.message : "Saved");
     qc.invalidateQueries({ queryKey: ["portals"] });
   };
   const row = (k: keyof Omit<Portal, "service">, label: string) => (
-    <label className="block text-xs font-semibold">{label}<input className={`${input} mt-1`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
+    <label className="block text-xs font-semibold">{label}<input type={k === "otp_code" || k === "password" ? "password" : "text"} autoComplete="off" spellCheck={false} className={`${input} mt-1`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
   );
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card p-5">
       <p className="font-semibold">{p.service}</p>
-      {row("url", "Website link")}{row("otp_code", "Authenticator code")}{row("username", "Username")}{row("password", "Password")}
-      <button onClick={save} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Save {p.service}</button>
+      {row("url", "Website link")}{row("otp_code", "Authenticator secret key")}{row("username", "Username")}{row("password", "Password")}
+      <Button onClick={save}>Save {p.service}</Button>
       {msg && <p className="text-xs text-muted-foreground">{msg}</p>}
     </div>
   );

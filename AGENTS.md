@@ -31,7 +31,8 @@ use the editor.
 
 ## Project rules
 - Wallet charges, token creation and token use run only in the `create_work` / `use_token` database functions; why: the browser must not change balances or read portal credentials directly.
-- Portal credentials (`portals` table) are admin-only under RLS; users receive them only from those functions.
+- Portal credentials (`portals` table) are admin-only under RLS; users receive website usernames and passwords only from `create_work`/`use_token`, never authenticator secrets.
+- Authenticator keys never leave the server: `create_work`/`use_token` create 30-minute access sessions, and an authenticated server function uses the service-only secret RPC and OTPAuth to return SHA-1 six-digit/30-second TOTP codes; why: automatic refresh must not reveal reusable secrets or consume additional token uses.
 - The first account to sign up becomes admin (signup trigger); roles live in `user_roles`.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate); `/` checks the session itself.
 - Super admin (`super_admin` role, given to the first admin) alone manages admin rights and blocking via `set_admin` / `set_blocked`; blocked wallets are refused in `create_work` / `use_token`. Why: role and block changes must be checked in the database, not the browser.

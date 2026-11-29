@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, ShieldCheck, Copy, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CAC_TYPES, SELF_SERVICES, SESSION_FEE, type Access } from "@/lib/amb";
+import { AuthenticatorCode } from "@/components/authenticator-code";
 
 export const Route = createFileRoute("/_authenticated/self-services")({
   head: () => ({ meta: [
@@ -121,8 +122,7 @@ function SelfServices() {
           <div className="space-y-3 rounded-xl border border-border bg-card p-5">
             <p className="text-xs text-muted-foreground">{access.service}{access.type ? ` · ${access.type}` : ""}</p>
             <p className="font-semibold">{access.name}</p>
-            <p className="mt-2 text-xs text-muted-foreground">Authenticator code</p>
-            <p className="text-4xl font-bold tracking-[0.3em] text-primary">{access.otp_code || "------"}</p>
+            <AuthenticatorCode token={access.token} />
             <Field label="Username" value={access.username} />
             <Field label="Password" value={access.password} />
             {access.url
