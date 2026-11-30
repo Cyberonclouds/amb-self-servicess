@@ -37,3 +37,4 @@ use the editor.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate); `/` checks the session itself.
 - Super admin (`super_admin` role, given to the first admin) alone manages admin rights and blocking via `set_admin` / `set_blocked`; blocked wallets are refused in `create_work` / `use_token`. Why: role and block changes must be checked in the database, not the browser.
 - BVN options and displayed fees live in a browser-safe catalogue; verification forms must not charge or fabricate results until a provider is connected, so presentation does not bypass wallet protections.
+- Dashboard news uses a shared feed/editor with database-enforced published reads for customers and management access for admin or super_admin roles; why: both staff dashboards must share posts without granting customers publishing rights.

@@ -75,7 +75,10 @@ function SelfServices() {
       <main className="mx-auto max-w-xl space-y-4 p-4 md:p-8">
         <div className="flex gap-3 rounded-xl border border-border bg-secondary/50 p-4 text-xs text-accent-foreground">
           <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
-          <p>For your security, all your transactions and activities on this page are being recorded.</p>
+          <div className="space-y-3 leading-relaxed">
+            <p>For your security, all your transactions and activities on this page are being recorded.</p>
+            <p><strong>Main Rule:</strong> Every task is recorded on the CAC dashboard, where you can view the records. If you use a previous token to apply for new work, the AMB dashboard cannot record that task. In that case, contact the support channel to make a complaint; otherwise, the tasks are automatically removed after 24 hours.</p>
+          </div>
         </div>
 
         {mode === "ask" && (

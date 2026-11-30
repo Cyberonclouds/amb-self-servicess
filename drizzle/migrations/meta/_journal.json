@@ -36,6 +36,13 @@
       "when": 1796055112548,
       "tag": "0004_custom_portals",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796068360780,
+      "tag": "0005_dashboard_news",
+      "breakpoints": true
     }
   ]
 }

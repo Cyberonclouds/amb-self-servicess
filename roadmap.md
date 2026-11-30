@@ -1,4 +1,6 @@
 # BVN services
+- [ ] Add the Main Rule to the Self Services security notice (notice only; preserve AMB records).
+- [ ] Add customer news and publishing controls for admin and super admin; verify permissions and publishing.
 - [x] Generate secure 30-second Self Services authenticator codes from admin-entered keys; timing and secret-access tests pass.
 - [x] Add CAC Annual Return and Upgration to the form and database validation.
 - [ ] Verify admin save and customer code renewal while signed in — blocked because temporary test-account access was declined.
