@@ -6,6 +6,7 @@ import { countdown, isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import logo from "@/assets/amb-logo.png.asset.json";
 import { Wallet, Box, User, Smartphone, Zap, GraduationCap, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound, Copy } from "lucide-react";
 import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
+import { DashboardNews } from "@/components/dashboard-news";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -96,6 +97,8 @@ function Index() {
             <span className="absolute right-8 top-8 hidden items-center gap-2 rounded-md bg-card px-4 py-2 text-xs font-semibold text-brand-deep md:flex"><Shield className="h-3 w-3" />Protected</span>
             <span className="absolute bottom-5 right-56 hidden items-center gap-2 rounded-md bg-card px-4 py-2 text-xs font-semibold text-brand-deep md:flex"><Circle className="h-2.5 w-2.5 fill-current" />All systems ready</span>
           </section>
+
+          <DashboardNews />
 
           <div className="grid gap-4 md:grid-cols-3">
             {[["Available balance", balance, "● Wallet active", Wallet, "bg-secondary text-primary", "text-success"], ["Account type", "Personal Account", "Upgrade available", Briefcase, "bg-gold/20 text-chart-5", "text-muted-foreground"], ["Active work codes", String(activeCount), "Track your applications", FileText, "bg-chart-3/10 text-chart-3", "text-muted-foreground"]].map(([l, v, s, I, c, sc]: any) => (

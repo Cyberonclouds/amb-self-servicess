@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, naira } from "@/lib/amb";
 import { Button } from "@/components/ui/button";
 import { isValidAuthenticatorKey, normalizeAuthenticatorKey } from "@/lib/self-services";
+import { DashboardNews } from "@/components/dashboard-news";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => { if (!(await isAdmin(context.user.id))) throw redirect({ to: "/" }); },
@@ -88,6 +89,7 @@ function Admin() {
         <h1 className="text-lg font-bold">Admin dashboard</h1>
       </header>
       <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
+        <DashboardNews manage />
         <section><div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Authenticator portals</h2>
             <Button size="icon" aria-label="Add another website" onClick={() => setAdding(true)} disabled={adding}><Plus className="h-5 w-5" /></Button></div>
           <div className="grid gap-4 md:grid-cols-2">{adding && <NewPortalForm onDone={() => setAdding(false)} />}{portals.data?.map((p) => <PortalForm key={p.service} p={p} />)}</div>

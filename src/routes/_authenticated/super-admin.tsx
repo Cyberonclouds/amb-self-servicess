@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isSuperAdmin, naira } from "@/lib/amb";
+import { DashboardNews } from "@/components/dashboard-news";
 
 export const Route = createFileRoute("/_authenticated/super-admin")({
   beforeLoad: async ({ context }) => { if (!(await isSuperAdmin(context.user.id))) throw redirect({ to: "/" }); },
@@ -58,6 +59,7 @@ function SuperAdmin() {
         <h1 className="text-lg font-bold">Super Admin dashboard</h1>
       </header>
       <main className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
+        <DashboardNews manage />
         <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {stats.map(([l, v]) => <div key={l} className="rounded-xl border border-border bg-card p-5"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 text-2xl font-bold">{v}</p></div>)}
         </section>
