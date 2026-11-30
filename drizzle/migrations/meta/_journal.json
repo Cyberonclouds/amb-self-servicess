@@ -29,6 +29,13 @@
       "when": 1795939712877,
       "tag": "0003_secure_authenticator_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796055112548,
+      "tag": "0004_custom_portals",
+      "breakpoints": true
     }
   ]
 }

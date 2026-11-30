@@ -206,6 +206,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      list_portal_services: {
+        Args: never
+        Returns: {
+          service: string
+        }[]
+      }
       set_admin: {
         Args: { _make: boolean; _user_id: string }
         Returns: undefined

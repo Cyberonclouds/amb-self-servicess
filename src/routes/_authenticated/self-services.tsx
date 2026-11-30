@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, ShieldCheck, Copy, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CAC_TYPES, SELF_SERVICES, SESSION_FEE, type Access } from "@/lib/amb";
@@ -41,6 +41,10 @@ function SelfServices() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [access, setAccess] = useState<Access | null>(null);
+  const services = useQuery({ queryKey: ["portal-services"], queryFn: async () => {
+    const { data } = await supabase.rpc("list_portal_services");
+    return data?.length ? data.map((r) => r.service) : [...SELF_SERVICES];
+  } });
 
   const finish = (data: Access[] | null, err: { message: string } | null) => {
     setBusy(false);
@@ -91,15 +95,15 @@ function SelfServices() {
           <div className="space-y-4 rounded-xl border border-border bg-card p-5">
             <p className="text-sm font-semibold">Select service</p>
             <div className="grid grid-cols-2 gap-3">
-              {SELF_SERVICES.map((s) => <button key={s} className={opt(service === s)} onClick={() => { setService(s); setType(""); }}>{s}</button>)}
+              {(services.data ?? SELF_SERVICES).map((s) => <button key={s} className={opt(service === s)} onClick={() => { setService(s); setType(""); }}>{s}</button>)}
             </div>
             {service === "CAC" && <>
               <p className="text-sm font-semibold">Type of CAC</p>
               <div className="grid grid-cols-2 gap-3">{CAC_TYPES.map((t) => <button key={t} className={opt(type === t)} onClick={() => setType(t)}>{t}</button>)}</div>
             </>}
-            {(service === "Court Affidavit" || type) && <>
-              <p className="text-sm font-semibold">{service === "CAC" ? "Company name (first registration name)" : "Name of affidavit"}</p>
-              <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder={service === "CAC" ? "e.g. Sunrise Ventures" : "e.g. Change of Name"} />
+            {service && (service !== "CAC" || type) && <>
+              <p className="text-sm font-semibold">{service === "CAC" ? "Company name (first registration name)" : service === "Court Affidavit" ? "Name of affidavit" : "Name of work"}</p>
+              <input className={input} value={name} onChange={(e) => setName(e.target.value)} placeholder={service === "CAC" ? "e.g. Sunrise Ventures" : service === "Court Affidavit" ? "e.g. Change of Name" : "e.g. John Musa"} />
               <button className={`${btn} w-full`} disabled={!name.trim() || busy} onClick={submitNew}>Pay ₦{SESSION_FEE} & get access</button>
             </>}
             {error && <p className="text-sm text-destructive">{error}</p>}

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, naira } from "@/lib/amb";
 import { Button } from "@/components/ui/button";
@@ -51,7 +51,34 @@ function PortalForm({ p }: { p: Portal }) {
   );
 }
 
+function NewPortalForm({ onDone }: { onDone: () => void }) {
+  const qc = useQueryClient();
+  const [f, setF] = useState<Portal>({ service: "", url: "", otp_code: "", username: "", password: "" });
+  const [msg, setMsg] = useState("");
+  const save = async () => {
+    setMsg("");
+    if (!f.service.trim()) return setMsg("Enter a website name.");
+    if (f.otp_code.trim() && !isValidAuthenticatorKey(f.otp_code)) return setMsg("Enter a valid authenticator secret key, not a six-digit code.");
+    const { error } = await supabase.from("portals").insert({ service: f.service.trim(), url: f.url.trim(), otp_code: normalizeAuthenticatorKey(f.otp_code), username: f.username, password: f.password });
+    if (error) return setMsg(error.code === "23505" ? "A website with this name already exists." : error.message);
+    qc.invalidateQueries({ queryKey: ["portals"] });
+    onDone();
+  };
+  const row = (k: keyof Portal, label: string) => (
+    <label className="block text-xs font-semibold">{label}<input type={k === "otp_code" || k === "password" ? "password" : "text"} autoComplete="off" spellCheck={false} className={`${input} mt-1`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
+  );
+  return (
+    <div className="space-y-3 rounded-xl border-2 border-dashed border-primary bg-card p-5">
+      <p className="font-semibold">New website</p>
+      {row("service", "Website name")}{row("url", "Website link")}{row("otp_code", "Authenticator secret key")}{row("username", "Username")}{row("password", "Password")}
+      <div className="flex gap-2"><Button onClick={save}>Add website</Button><Button variant="outline" onClick={onDone}>Cancel</Button></div>
+      {msg && <p className="text-xs text-destructive">{msg}</p>}
+    </div>
+  );
+}
+
 function Admin() {
+  const [adding, setAdding] = useState(false);
   const portals = useQuery({ queryKey: ["portals"], queryFn: async () => (await supabase.from("portals").select("*").order("service")).data ?? [] });
   const txns = useQuery({ queryKey: ["all-transactions"], queryFn: async () => (await supabase.from("transactions").select("*").order("created_at", { ascending: false }).limit(200)).data ?? [] });
   return (
@@ -61,8 +88,9 @@ function Admin() {
         <h1 className="text-lg font-bold">Admin dashboard</h1>
       </header>
       <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-8">
-        <section><h2 className="mb-3 text-lg font-semibold">Authenticator portals</h2>
-          <div className="grid gap-4 md:grid-cols-2">{portals.data?.map((p) => <PortalForm key={p.service} p={p} />)}</div>
+        <section><div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Authenticator portals</h2>
+            <Button size="icon" aria-label="Add another website" onClick={() => setAdding(true)} disabled={adding}><Plus className="h-5 w-5" /></Button></div>
+          <div className="grid gap-4 md:grid-cols-2">{adding && <NewPortalForm onDone={() => setAdding(false)} />}{portals.data?.map((p) => <PortalForm key={p.service} p={p} />)}</div>
         </section>
         <section className="rounded-xl border border-border bg-card p-5"><h2 className="text-lg font-semibold">All transactions</h2>
           <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs">
