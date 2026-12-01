@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBvnServicesRouteImport } from './routes/_authenticated/bvn-services'
+import { Route as AuthenticatedDataAirtimeRouteImport } from './routes/_authenticated/data-airtime'
 import { Route as AuthenticatedNinServicesRouteImport } from './routes/_authenticated/nin-services'
 import { Route as AuthenticatedSelfServicesRouteImport } from './routes/_authenticated/self-services'
 import { Route as AuthenticatedSuperAdminRouteImport } from './routes/_authenticated/super-admin'
@@ -43,6 +44,12 @@ const AuthenticatedBvnServicesRoute =
     path: '/bvn-services',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDataAirtimeRoute =
+  AuthenticatedDataAirtimeRouteImport.update({
+    id: '/data-airtime',
+    path: '/data-airtime',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNinServicesRoute =
   AuthenticatedNinServicesRouteImport.update({
     id: '/nin-services',
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/data-airtime': typeof AuthenticatedDataAirtimeRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
@@ -75,6 +83,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/data-airtime': typeof AuthenticatedDataAirtimeRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
@@ -86,6 +95,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/_authenticated/data-airtime': typeof AuthenticatedDataAirtimeRoute
   '/_authenticated/nin-services': typeof AuthenticatedNinServicesRoute
   '/_authenticated/self-services': typeof AuthenticatedSelfServicesRoute
   '/_authenticated/super-admin': typeof AuthenticatedSuperAdminRoute
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bvn-services'
+    | '/data-airtime'
     | '/nin-services'
     | '/self-services'
     | '/super-admin'
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bvn-services'
+    | '/data-airtime'
     | '/nin-services'
     | '/self-services'
     | '/super-admin'
@@ -116,6 +128,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/bvn-services'
+    | '/_authenticated/data-airtime'
     | '/_authenticated/nin-services'
     | '/_authenticated/self-services'
     | '/_authenticated/super-admin'
@@ -164,6 +177,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBvnServicesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/data-airtime': {
+      id: '/_authenticated/data-airtime'
+      path: '/data-airtime'
+      fullPath: '/data-airtime'
+      preLoaderRoute: typeof AuthenticatedDataAirtimeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/nin-services': {
       id: '/_authenticated/nin-services'
       path: '/nin-services'
@@ -191,6 +211,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBvnServicesRoute: typeof AuthenticatedBvnServicesRoute
+  AuthenticatedDataAirtimeRoute: typeof AuthenticatedDataAirtimeRoute
   AuthenticatedNinServicesRoute: typeof AuthenticatedNinServicesRoute
   AuthenticatedSelfServicesRoute: typeof AuthenticatedSelfServicesRoute
   AuthenticatedSuperAdminRoute: typeof AuthenticatedSuperAdminRoute
@@ -199,6 +220,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBvnServicesRoute: AuthenticatedBvnServicesRoute,
+  AuthenticatedDataAirtimeRoute: AuthenticatedDataAirtimeRoute,
   AuthenticatedNinServicesRoute: AuthenticatedNinServicesRoute,
   AuthenticatedSelfServicesRoute: AuthenticatedSelfServicesRoute,
   AuthenticatedSuperAdminRoute: AuthenticatedSuperAdminRoute,

@@ -8,7 +8,7 @@ import {
 import logo from "@/assets/amb-logo.png.asset.json";
 
 type Icon = ComponentType<{ className?: string }>;
-type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services";
+type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime";
 
 export type NavItem = { label: string; icon: Icon; to?: RoutePath; desc?: string };
 export type NavGroup = { label: string; icon: Icon; items: NavItem[] };
@@ -38,8 +38,8 @@ export const NAV: NavEntry[] = [
   {
     label: "Bills & Recharge", icon: Wifi,
     items: [
-      { label: "Data", icon: Wifi, desc: "MTN, GLO, AIRTEL, 9MOBILE" },
-      { label: "Airtime", icon: Smartphone, desc: "All networks, instant" },
+      { label: "Data", icon: Wifi, to: "/data-airtime", desc: "MTN, GLO, AIRTEL, 9MOBILE" },
+      { label: "Airtime", icon: Smartphone, to: "/data-airtime", desc: "All networks, instant" },
       { label: "Cable Subscriptions", icon: Tv, desc: "GOtv, DStv, Startimes" },
       { label: "Electricity Bills", icon: Zap, desc: "Prepaid, postpaid, all discos" },
     ],
