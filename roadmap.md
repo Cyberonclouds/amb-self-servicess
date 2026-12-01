@@ -1,4 +1,5 @@
 # BVN services
+- [x] Add authenticator code copying, notifications for all copy icons, and corrected Main Rules notice without changing transaction processing.
 - [x] Add the Main Rule to the Self Services security notice (notice only; preserve AMB records).
 - [x] Add customer news and publishing controls for admin and super admin; publishing/draft tests pass and database access policies verified.
 - [ ] Verify news publication end-to-end while signed in — blocked because temporary test-account access was declined.

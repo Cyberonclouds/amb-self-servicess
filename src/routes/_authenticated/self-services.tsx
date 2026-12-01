@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ExternalLink, ShieldCheck, Copy, KeyRound } from "lucide-react";
+import { ArrowLeft, ExternalLink, ShieldCheck, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { CAC_TYPES, SELF_SERVICES, SESSION_FEE, type Access } from "@/lib/amb";
 import { AuthenticatorCode } from "@/components/authenticator-code";
+import { CopyButton } from "@/components/copy-button";
 
 export const Route = createFileRoute("/_authenticated/self-services")({
   head: () => ({ meta: [
@@ -26,7 +27,7 @@ function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
       <div className="min-w-0"><p className="text-[11px] text-muted-foreground">{label}</p><p className="truncate font-semibold">{value || "Not set yet"}</p></div>
-      {value && <button aria-label={`Copy ${label}`} onClick={() => navigator.clipboard.writeText(value)}><Copy className="h-4 w-4 text-muted-foreground" /></button>}
+      {value && <CopyButton label={label} value={value} />}
     </div>
   );
 }
@@ -77,7 +78,7 @@ function SelfServices() {
           <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
           <div className="space-y-3 leading-relaxed">
             <p>For your security, all your transactions and activities on this page are being recorded.</p>
-            <p><strong>Main Rule:</strong> Every task is recorded on the CAC dashboard, where you can view the records. If you use a previous token to apply for new work, the AMB dashboard cannot record that task. In that case, contact the support channel to make a complaint; otherwise, the tasks are automatically removed after 24 hours.</p>
+            <p><strong>Main Rules:</strong> All transaction tasks are recorded on the CAC dashboard and the AMB dashboard, where the Super Admin can view all transaction records. If you use a previous token to apply for new work, the AMB dashboard cannot record that transaction task. We need all transactions recorded on both the CAC and AMB dashboards. In that case, contact the support channel to make a complaint. If no case is found, the Super Admin will delete that transaction task from the CAC dashboard after 24 hours. Please follow these rules to avoid losing your RRR payment.</p>
           </div>
         </div>
 

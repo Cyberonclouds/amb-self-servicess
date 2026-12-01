@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { getAuthenticatorCode } from "@/lib/authenticator.functions";
+import { CopyButton } from "@/components/copy-button";
 
 export function AuthenticatorCode({ token }: { token: string }) {
   const fetchCode = useServerFn(getAuthenticatorCode);
@@ -33,7 +34,10 @@ export function AuthenticatorCode({ token }: { token: string }) {
   return (
     <div className="space-y-2 py-2">
       <p className="text-xs text-muted-foreground">Authenticator code</p>
-      <p aria-label="Six-digit authenticator code" className="min-h-10 font-mono text-4xl font-bold tabular-nums text-primary">{active ? result.code : "------"}</p>
+      <div className="flex items-center gap-3">
+        <p aria-label="Six-digit authenticator code" className="min-h-10 font-mono text-4xl font-bold tabular-nums text-primary">{active ? result.code : "------"}</p>
+        <CopyButton label="Authenticator code" value={active ? result.code : ""} disabled={!active} canCopy={() => Boolean(result?.ok && data && result.expiresAt - result.serverTime - (Date.now() - data.receivedAt) > 0)} />
+      </div>
       <p className="text-xs text-muted-foreground">{active ? `Expires in ${remaining}s` : query.isFetching ? "Refreshing code…" : "Code unavailable"}</p>
       {result && !result.ok && <p role="alert" className="text-sm text-destructive">{result.message}</p>}
       {query.isError && <><p role="alert" className="text-sm text-destructive">Could not refresh your code.</p><Button variant="outline" size="sm" onClick={() => query.refetch()}>Retry</Button></>}

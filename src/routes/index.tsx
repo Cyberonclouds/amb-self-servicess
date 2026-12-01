@@ -4,9 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { countdown, isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import logo from "@/assets/amb-logo.png.asset.json";
-import { Wallet, Box, User, Smartphone, Zap, GraduationCap, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound, Copy } from "lucide-react";
+import { Wallet, Box, User, Smartphone, Zap, GraduationCap, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Wifi, Tv, BookOpen, Award, KeyRound } from "lucide-react";
 import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 import { DashboardNews } from "@/components/dashboard-news";
+import { CopyButton } from "@/components/copy-button";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -135,7 +136,7 @@ function Index() {
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               {(works.data ?? []).map((w) => (
                 <div key={w.id} className="rounded-lg border border-border p-4">
-                  <div className="flex items-center gap-2"><p className="text-lg font-bold tracking-widest text-primary">{w.token}</p><button aria-label={`Copy token ${w.token}`} onClick={() => navigator.clipboard.writeText(w.token)}><Copy className="h-3.5 w-3.5 text-muted-foreground" /></button></div>
+                  <div className="flex items-center gap-2"><p className="text-lg font-bold tracking-widest text-primary">{w.token}</p><CopyButton label="Access token" value={w.token} /></div>
                   <p className="mt-1 text-xs font-semibold">{w.service}{w.type ? ` · ${w.type}` : ""} — {w.name}</p>
                   <p className="mt-2 text-[11px] text-muted-foreground">Expires in: <b>{countdown(new Date(w.expires_at).getTime() - now)}</b> · Uses left: <b>{w.uses_left} of 3</b></p>
                 </div>

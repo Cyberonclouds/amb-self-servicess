@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- All clipboard controls use the shared CopyButton with a single root Toaster; why: success is announced only after copying succeeds, and clipboard failures are visible without exposing copied values.
 - Wallet charges, token creation and token use run only in the `create_work` / `use_token` database functions; why: the browser must not change balances or read portal credentials directly.
 - Portal credentials (`portals` table) are admin-only under RLS; users receive website usernames and passwords only from `create_work`/`use_token`, never authenticator secrets.
 - Authenticator keys never leave the server: `create_work`/`use_token` create 30-minute access sessions, and an authenticated server function uses the service-only secret RPC and OTPAuth to return SHA-1 six-digit/30-second TOTP codes; why: automatic refresh must not reveal reusable secrets or consume additional token uses.
