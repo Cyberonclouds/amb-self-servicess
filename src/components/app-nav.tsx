@@ -76,7 +76,7 @@ function Leaf({ item, onNavigate, sub = false }: { item: NavItem; onNavigate?: (
   );
   if (item.to) {
     return (
-      <Link to={item.to} onClick={onNavigate} className={`${base} ${pad} font-medium hover:bg-muted`}>{body}</Link>
+      <Link to={item.to} {...(item.to === "/data-airtime" ? { search: { tab: item.label === "Airtime" ? "airtime" as const : "data" as const } } : {})} onClick={onNavigate} className={`${base} ${pad} font-medium hover:bg-muted`}>{body}</Link>
     );
   }
   return (

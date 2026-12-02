@@ -34,6 +34,7 @@
   --color-brand-deep: var(--brand-deep);
   --color-gold: var(--gold);
   --color-success: var(--success);
+  --color-recharge-data: var(--recharge-data);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -81,6 +82,7 @@
   --brand-deep: oklch(0.25 0.1 295);
   --gold: oklch(0.82 0.11 80);
   --success: oklch(0.65 0.15 155);
+  --recharge-data: oklch(0.48 0.13 155);
   --background: oklch(0.975 0.006 300);
   --foreground: oklch(0.2 0.04 290);
   --card: oklch(1 0 0);
@@ -117,6 +119,7 @@
 
 .dark {
   color-scheme: dark;
+  --recharge-data: oklch(0.65 0.15 155);
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
   --card: oklch(0.208 0.042 265.755);
