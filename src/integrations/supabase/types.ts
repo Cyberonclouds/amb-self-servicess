@@ -14,12 +14,32 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value?: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       authenticator_sessions: {
         Row: {
           expires_at: string
           user_id: string
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           user_id: string
@@ -50,6 +70,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -79,6 +100,7 @@ export type Database = {
           url: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           otp_code?: string
           password?: string
@@ -97,6 +119,31 @@ export type Database = {
         }
         Relationships: []
       }
+      suggestions: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          user_email: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          user_email?: string | null
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          user_email?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -107,6 +154,7 @@ export type Database = {
           user_email: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -133,6 +181,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -151,13 +200,16 @@ export type Database = {
           blocked: boolean
           created_at: string
           email: string | null
+          premium: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           blocked?: boolean
           created_at?: string
           email?: string | null
+          premium?: boolean
           user_id: string
         }
         Update: {
@@ -165,6 +217,7 @@ export type Database = {
           blocked?: boolean
           created_at?: string
           email?: string | null
+          premium?: boolean
           user_id?: string
         }
         Relationships: []
@@ -181,6 +234,7 @@ export type Database = {
           user_id: string
           uses_left: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -214,6 +268,7 @@ export type Database = {
         Args: { _token: string; _user_id: string }
         Returns: string
       }
+      become_premium: { Args: Record<PropertyKey, never>; Returns: undefined }
       create_work: {
         Args: { _name: string; _service: string; _type: string }
         Returns: {
@@ -237,7 +292,7 @@ export type Database = {
         Returns: boolean
       }
       list_portal_services: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           service: string
         }[]
