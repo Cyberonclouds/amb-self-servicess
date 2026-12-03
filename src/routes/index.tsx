@@ -8,6 +8,7 @@ import { Wallet, Box, User, Smartphone, Zap, GraduationCap, Search, Bell, Sparkl
 import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 import { DashboardNews } from "@/components/dashboard-news";
 import { CopyButton } from "@/components/copy-button";
+import { PremiumBadge, SuggestionBox, UpgradeCard, WhatsAppCard, usePremium } from "@/components/community";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -60,6 +61,7 @@ function Index() {
   const txns = useQuery({ queryKey: ["transactions", user.id], queryFn: async () => (await supabase.from("transactions").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20)).data ?? [] });
   const balance = wallet.data ? naira(wallet.data.balance) : "—";
   const activeCount = (works.data ?? []).filter((w) => new Date(w.expires_at).getTime() > now && w.uses_left > 0).length;
+  const premium = usePremium(user.id).data ?? false;
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); };
   const userName = user.email ?? "AMB User";
   return (
@@ -72,7 +74,7 @@ function Index() {
           <p className="flex-1 text-sm text-muted-foreground">Workspace <span className="mx-2">/</span> <span className="font-semibold text-foreground">Overview</span></p>
           <div className="hidden w-52 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground md:flex"><Search className="h-3.5 w-3.5" />Search services...</div>
           <Bell className="h-4 w-4 text-muted-foreground" />
-          <div className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary font-bold text-primary-foreground">A</div><div><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">Personal account</p></div></div>
+          <div className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary font-bold text-primary-foreground">A</div><div><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">{premium ? <PremiumBadge /> : "Personal account"}</p></div></div>
         </header>
 
         <main className="space-y-6 p-4 md:p-8">
@@ -100,9 +102,11 @@ function Index() {
           </section>
 
           <DashboardNews />
+          <WhatsAppCard premium={premium} />
+          {!premium && !admin && !superAdmin && <UpgradeCard />}
 
           <div className="grid gap-4 md:grid-cols-3">
-            {[["Available balance", balance, "● Wallet active", Wallet, "bg-secondary text-primary", "text-success"], ["Account type", "Personal Account", "Upgrade available", Briefcase, "bg-gold/20 text-chart-5", "text-muted-foreground"], ["Active work codes", String(activeCount), "Track your applications", FileText, "bg-chart-3/10 text-chart-3", "text-muted-foreground"]].map(([l, v, s, I, c, sc]: any) => (
+            {[["Available balance", balance, "● Wallet active", Wallet, "bg-secondary text-primary", "text-success"], ["Account type", premium ? "Premium Account" : admin || superAdmin ? "Staff Account" : "Personal Account", premium ? "Premium member" : "Upgrade available", Briefcase, "bg-gold/20 text-chart-5", "text-muted-foreground"], ["Active work codes", String(activeCount), "Track your applications", FileText, "bg-chart-3/10 text-chart-3", "text-muted-foreground"]].map(([l, v, s, I, c, sc]: any) => (
               <Card key={l} className="flex items-center gap-4 p-4"><div className={`grid h-10 w-10 place-items-center rounded-lg ${c}`}><I className="h-5 w-5" /></div><div><p className="text-[11px] text-muted-foreground">{l}</p><p className="text-lg font-bold">{v}</p><p className={`text-[11px] ${sc}`}>{s}</p></div></Card>
             ))}
           </div>
@@ -159,6 +163,7 @@ function Index() {
             </Card>
             <Card className="bg-secondary/40 p-5"><p className="flex items-center gap-2 text-[10px] font-semibold text-primary"><Circle className="h-2 w-2" />ACCOUNT BENEFITS</p><h3 className="mt-4 text-lg font-bold">Unlock your agent tools</h3><p className="mt-3 max-w-sm text-xs text-muted-foreground">Become an Accredited Agent to access call-card conversion service and agent-only tools.</p><button className="mt-3 flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground">Become an agent <ArrowUpRight className="h-3 w-3" /></button></Card>
           </div>
+          <SuggestionBox />
         </main>
       </div>
     </div>

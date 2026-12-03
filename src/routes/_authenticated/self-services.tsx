@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CAC_TYPES, SELF_SERVICES, SESSION_FEE, type Access } from "@/lib/amb";
 import { AuthenticatorCode } from "@/components/authenticator-code";
 import { CopyButton } from "@/components/copy-button";
+import { UpgradeCard, usePremium } from "@/components/community";
 
 export const Route = createFileRoute("/_authenticated/self-services")({
   head: () => ({ meta: [
@@ -33,6 +34,10 @@ function Field({ label, value }: { label: string; value: string }) {
 }
 
 function SelfServices() {
+  const { user } = Route.useRouteContext();
+  const premium = usePremium(user.id);
+  const staff = useQuery({ queryKey: ["staff", user.id], queryFn: async () => ((await supabase.from("user_roles").select("role").eq("user_id", user.id)).data ?? []).some((r) => r.role === "admin" || r.role === "super_admin") });
+  const locked = !premium.isLoading && !staff.isLoading && !premium.data && !staff.data;
   const qc = useQueryClient();
   const [mode, setMode] = useState<"ask" | "new" | "old" | "auth">("ask");
   const [service, setService] = useState("");
@@ -56,7 +61,7 @@ function SelfServices() {
   };
   const submitNew = async () => {
     setError("");
-    if (!confirm(`₦${SESSION_FEE} will be deducted from your wallet. Continue?`)) return;
+    if (!confirm(staff.data ? "Admins have free access. Continue?" : `₦${SESSION_FEE} will be deducted from your wallet. Continue?`)) return;
     setBusy(true);
     const { data, error } = await supabase.rpc("create_work", { _service: service, _type: service === "CAC" ? type : "", _name: name.trim() });
     finish(data as Access[] | null, error);
@@ -82,7 +87,8 @@ function SelfServices() {
           </div>
         </div>
 
-        {mode === "ask" && (
+        {locked && <><p className="rounded-lg bg-muted px-3 py-2 text-sm">Self Services is only for premium users. Upgrade below to get access.</p><UpgradeCard /></>}
+        {mode === "ask" && !locked && !premium.isLoading && (
           <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 p-4">
             <div className="w-full max-w-sm rounded-2xl bg-card p-6">
               <h2 className="text-lg font-bold">What would you like to do?</h2>

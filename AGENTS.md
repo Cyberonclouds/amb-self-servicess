@@ -40,3 +40,5 @@ use the editor.
 - BVN options and displayed fees live in a browser-safe catalogue; verification forms must not charge or fabricate results until a provider is connected, so presentation does not bypass wallet protections.
 - Dashboard news uses a shared feed/editor with database-enforced published reads for customers and management access for admin or super_admin roles; why: both staff dashboards must share posts without granting customers publishing rights.
 - Data and Airtime share a signed-in page with URL-selected tabs and a browser-safe catalogue; keep supplier plans empty and purchases non-charging until a real provider is connected, because unconfirmed prices and simulated deliveries must not appear as real transactions.
+- Premium membership (`wallets.premium`) is bought only via `become_premium` RPC; `create_work` refuses non-premium non-staff and charges staff nothing; why: access and fees must be enforced in the database.
+- WhatsApp group link lives in `app_settings` (staff-write, signed-in read); suggestions table is insert-own, staff-read.
