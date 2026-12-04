@@ -50,6 +50,13 @@
       "when": 1796206416777,
       "tag": "0006_premium_whatsapp_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796397876519,
+      "tag": "0007_profiles_service_requests",
+      "breakpoints": true
     }
   ]
 }

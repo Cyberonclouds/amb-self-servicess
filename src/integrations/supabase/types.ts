@@ -119,6 +119,68 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          full_name: string
+          lga: string
+          phone: string
+          state: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          full_name: string
+          lga: string
+          phone: string
+          state: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          full_name?: string
+          lga?: string
+          phone?: string
+          state?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      service_requests: {
+        Row: {
+          created_at: string
+          details: NonNullable<Json>
+          fee: number
+          id: string
+          service: string
+          status: string
+          user_email: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: NonNullable<Json>
+          fee: number
+          id?: string
+          service: string
+          status?: string
+          user_email?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: NonNullable<Json>
+          fee?: number
+          id?: string
+          service?: string
+          status?: string
+          user_email?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       suggestions: {
         Row: {
           created_at: string
@@ -304,6 +366,10 @@ export type Database = {
       set_blocked: {
         Args: { _blocked: boolean; _user_id: string }
         Returns: undefined
+      }
+      submit_service_request: {
+        Args: { _details: Json; _service: string }
+        Returns: string
       }
       use_token: {
         Args: { _token: string }
