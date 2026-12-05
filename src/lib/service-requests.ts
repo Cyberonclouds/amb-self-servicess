@@ -1,3 +1,4 @@
+import { z } from "zod";
 // Browser-safe catalogue of manually processed request forms. Fees are enforced again in submit_service_request.
 export const NIGERIAN_STATES = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"] as const;
 
@@ -28,7 +29,7 @@ export type ServiceName = keyof typeof SERVICE_FORMS;
 
 export const isPhone = (v: string) => /^0[789][01]\d{8}$/.test(v.trim());
 export function fieldError(spec: FieldSpec, value: unknown): string | null {
-  if (spec.kind === "file") return value instanceof File ? (value.size > 5 * 1024 * 1024 ? `${spec.label} must be 5MB or smaller` : null) : `Upload ${spec.label}`;
+  if (spec.kind === "file") return typeof File !== "undefined" && value instanceof File ? (value.size > 5 * 1024 * 1024 ? `${spec.label} must be 5MB or smaller` : !["image/jpeg", "image/png", "application/pdf"].includes(value.type) ? `${spec.label} must be a JPG, PNG or PDF` : null) : `Upload ${spec.label}`;
   const v = typeof value === "string" ? value.trim() : "";
   if (!v) return `Enter ${spec.label}`;
   if (v.length > 500) return `${spec.label} is too long`;
@@ -36,6 +37,9 @@ export function fieldError(spec: FieldSpec, value: unknown): string | null {
   if (spec.kind === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return `${spec.label} is not a valid email`;
   if (spec.kind === "digits11" && !/^\d{11}$/.test(v)) return `${spec.label} must be 11 digits`;
   if (spec.kind === "account" && !/^\d{10}$/.test(v)) return `${spec.label} must be 10 digits`;
+  if (spec.kind === "date" && (!/^\d{4}-\d{2}-\d{2}$/.test(v) || !Number.isFinite(Date.parse(v)) || Date.parse(v) > Date.now())) return `Enter a valid ${spec.label}`;
+  if (spec.kind === "state" && !(NIGERIAN_STATES as readonly string[]).includes(v)) return `Select ${spec.label}`;
+  if (spec.kind === "gender" && !["Male", "Female"].includes(v)) return `Select ${spec.label}`;
   return null;
 }
 export function validateRequest(form: ServiceForm, values: Record<string, unknown>, proprietors: Record<string, unknown>[], attested: boolean): string | null {
@@ -54,3 +58,15 @@ export function validateProfile(p: { full_name: string; phone: string; state: st
   if (p.lga.trim().length < 2 || p.lga.trim().length > 80) return "Enter your Local Government Area";
   return null;
 }
+
+export const profileSchema = z.object({ full_name: z.string().trim().min(2).max(100), phone: z.string().trim().regex(/^0[789][01]\d{8}$/), state: z.enum(NIGERIAN_STATES), lga: z.string().trim().min(2).max(80) });
+export const requestSchema = z.object({ service: z.enum(["CAC Company", "CAC Business Name", "JTB Individual Certificate", "JTB TIN Certificate", "BVN Android User"]), consent: z.literal(true), requestKey: z.string().uuid(), values: z.record(z.string(), z.string().trim().max(500)), proprietors: z.array(z.record(z.string(), z.string().trim().max(500))).max(10), attested: z.boolean() }).superRefine((data, ctx) => {
+  const form: ServiceForm = SERVICE_FORMS[data.service];
+  const validate = (spec: FieldSpec, value: string | undefined) => spec.kind === "file" ? (value && /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png)$/.test(value) ? null : `Upload ${spec.label}`) : fieldError(spec, value);
+  for (const section of form.sections) for (const spec of section.fields) { const error = validate(spec, data.values[spec.name]); if (error) ctx.addIssue({ code: "custom", message: error }); }
+  if (form.proprietors) {
+    if (data.proprietors.length < form.proprietors.min) ctx.addIssue({ code: "custom", message: "Missing proprietors" });
+    for (const p of data.proprietors) for (const spec of PROPRIETOR_FIELDS) { const error = validate(spec, p[spec.name]); if (error) ctx.addIssue({ code: "custom", message: error }); }
+  }
+  if (form.attestation && !data.attested) ctx.addIssue({ code: "custom", message: "Confirm the attestation" });
+});

@@ -14,10 +14,13 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedBvnServicesRouteImport } from './routes/_authenticated/bvn-services'
+import { Route as AuthenticatedCacRegistrationsRouteImport } from './routes/_authenticated/cac-registrations'
 import { Route as AuthenticatedDataAirtimeRouteImport } from './routes/_authenticated/data-airtime'
 import { Route as AuthenticatedNinServicesRouteImport } from './routes/_authenticated/nin-services'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedSelfServicesRouteImport } from './routes/_authenticated/self-services'
 import { Route as AuthenticatedSuperAdminRouteImport } from './routes/_authenticated/super-admin'
+import { Route as AuthenticatedTaxJtbRouteImport } from './routes/_authenticated/tax-jtb'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +47,12 @@ const AuthenticatedBvnServicesRoute =
     path: '/bvn-services',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCacRegistrationsRoute =
+  AuthenticatedCacRegistrationsRouteImport.update({
+    id: '/cac-registrations',
+    path: '/cac-registrations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDataAirtimeRoute =
   AuthenticatedDataAirtimeRouteImport.update({
     id: '/data-airtime',
@@ -56,6 +65,11 @@ const AuthenticatedNinServicesRoute =
     path: '/nin-services',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSelfServicesRoute =
   AuthenticatedSelfServicesRouteImport.update({
     id: '/self-services',
@@ -67,26 +81,37 @@ const AuthenticatedSuperAdminRoute = AuthenticatedSuperAdminRouteImport.update({
   path: '/super-admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTaxJtbRoute = AuthenticatedTaxJtbRouteImport.update({
+  id: '/tax-jtb',
+  path: '/tax-jtb',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/data-airtime': typeof AuthenticatedDataAirtimeRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
+  '/tax-jtb': typeof AuthenticatedTaxJtbRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/data-airtime': typeof AuthenticatedDataAirtimeRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
+  '/profile': typeof AuthenticatedProfileRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
+  '/tax-jtb': typeof AuthenticatedTaxJtbRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,10 +120,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/bvn-services': typeof AuthenticatedBvnServicesRoute
+  '/_authenticated/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/_authenticated/data-airtime': typeof AuthenticatedDataAirtimeRoute
   '/_authenticated/nin-services': typeof AuthenticatedNinServicesRoute
+  '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/self-services': typeof AuthenticatedSelfServicesRoute
   '/_authenticated/super-admin': typeof AuthenticatedSuperAdminRoute
+  '/_authenticated/tax-jtb': typeof AuthenticatedTaxJtbRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -107,20 +135,26 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/bvn-services'
+    | '/cac-registrations'
     | '/data-airtime'
     | '/nin-services'
+    | '/profile'
     | '/self-services'
     | '/super-admin'
+    | '/tax-jtb'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/admin'
     | '/bvn-services'
+    | '/cac-registrations'
     | '/data-airtime'
     | '/nin-services'
+    | '/profile'
     | '/self-services'
     | '/super-admin'
+    | '/tax-jtb'
   id:
     | '__root__'
     | '/'
@@ -128,10 +162,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/bvn-services'
+    | '/_authenticated/cac-registrations'
     | '/_authenticated/data-airtime'
     | '/_authenticated/nin-services'
+    | '/_authenticated/profile'
     | '/_authenticated/self-services'
     | '/_authenticated/super-admin'
+    | '/_authenticated/tax-jtb'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -177,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBvnServicesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cac-registrations': {
+      id: '/_authenticated/cac-registrations'
+      path: '/cac-registrations'
+      fullPath: '/cac-registrations'
+      preLoaderRoute: typeof AuthenticatedCacRegistrationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/data-airtime': {
       id: '/_authenticated/data-airtime'
       path: '/data-airtime'
@@ -189,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: '/nin-services'
       fullPath: '/nin-services'
       preLoaderRoute: typeof AuthenticatedNinServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/self-services': {
@@ -205,25 +256,38 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSuperAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/tax-jtb': {
+      id: '/_authenticated/tax-jtb'
+      path: '/tax-jtb'
+      fullPath: '/tax-jtb'
+      preLoaderRoute: typeof AuthenticatedTaxJtbRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedBvnServicesRoute: typeof AuthenticatedBvnServicesRoute
+  AuthenticatedCacRegistrationsRoute: typeof AuthenticatedCacRegistrationsRoute
   AuthenticatedDataAirtimeRoute: typeof AuthenticatedDataAirtimeRoute
   AuthenticatedNinServicesRoute: typeof AuthenticatedNinServicesRoute
+  AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedSelfServicesRoute: typeof AuthenticatedSelfServicesRoute
   AuthenticatedSuperAdminRoute: typeof AuthenticatedSuperAdminRoute
+  AuthenticatedTaxJtbRoute: typeof AuthenticatedTaxJtbRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
   AuthenticatedBvnServicesRoute: AuthenticatedBvnServicesRoute,
+  AuthenticatedCacRegistrationsRoute: AuthenticatedCacRegistrationsRoute,
   AuthenticatedDataAirtimeRoute: AuthenticatedDataAirtimeRoute,
   AuthenticatedNinServicesRoute: AuthenticatedNinServicesRoute,
+  AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedSelfServicesRoute: AuthenticatedSelfServicesRoute,
   AuthenticatedSuperAdminRoute: AuthenticatedSuperAdminRoute,
+  AuthenticatedTaxJtbRoute: AuthenticatedTaxJtbRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -87,7 +87,7 @@ function SelfServices() {
           </div>
         </div>
 
-        {locked && <><p className="rounded-lg bg-muted px-3 py-2 text-sm">Self Services is only for premium users. Upgrade below to get access.</p><UpgradeCard /></>}
+        {locked && <><p className="rounded-lg bg-muted px-3 py-2 text-sm">Self Services is for Silver agents. Upgrade below to get access.</p><UpgradeCard /></>}
         {mode === "ask" && !locked && !premium.isLoading && (
           <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 p-4">
             <div className="w-full max-w-sm rounded-2xl bg-card p-6">

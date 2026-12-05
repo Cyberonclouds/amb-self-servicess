@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, MessageSquare, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { SILVER_FEE } from "@/lib/membership";
 
-export const PREMIUM_FEE = 3000;
+export const PREMIUM_FEE = SILVER_FEE;
 
 export function usePremium(userId: string) {
   return useQuery({ queryKey: ["premium", userId], queryFn: async () => (await supabase.from("wallets").select("premium").eq("user_id", userId).maybeSingle()).data?.premium ?? false });
@@ -13,8 +15,8 @@ export function useWhatsAppLink() {
   return useQuery({ queryKey: ["whatsapp-link"], queryFn: async () => (await supabase.from("app_settings").select("value").eq("key", "whatsapp_group").maybeSingle()).data?.value ?? "" });
 }
 
-export function PremiumBadge() {
-  return <span className="inline-flex items-center gap-1 rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-bold text-chart-5"><Crown className="h-3 w-3" />PREMIUM</span>;
+export function SilverBadge() {
+  return <span className="inline-flex items-center gap-1 rounded-full border border-silver-foreground/30 bg-silver px-2 py-0.5 text-[10px] font-bold text-silver-foreground"><Crown className="h-3 w-3" />SILVER AGENT</span>;
 }
 
 export function UpgradeCard({ onDone }: { onDone?: () => void }) {
@@ -22,19 +24,19 @@ export function UpgradeCard({ onDone }: { onDone?: () => void }) {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const upgrade = async () => {
-    if (!confirm(`₦${PREMIUM_FEE.toLocaleString()} will be deducted from your wallet to become a premium user. Continue?`)) return;
+    if (!confirm(`With your permission, ₦${PREMIUM_FEE.toLocaleString()} will be deducted once from your wallet to become a Silver agent. New Self Services work costs ₦500. Continue?`)) return;
     setBusy(true); setMsg("");
     const { error } = await supabase.rpc("become_premium");
     setBusy(false);
-    setMsg(error ? error.message : "You are now a premium user!");
+    setMsg(error ? error.message : "You are now a Silver agent!");
     qc.invalidateQueries();
     if (!error) onDone?.();
   };
   return (
     <div className="rounded-xl border border-gold/40 bg-gold/10 p-5">
-      <p className="flex items-center gap-2 font-semibold"><Crown className="h-4 w-4 text-chart-5" />Become a premium user</p>
-      <p className="mt-1 text-xs text-muted-foreground">Pay ₦{PREMIUM_FEE.toLocaleString()} once from your wallet to unlock Self Services and all pages. After that, ₦500 is charged for each new work.</p>
-      <button disabled={busy} onClick={upgrade} className="mt-3 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-50">Upgrade for ₦{PREMIUM_FEE.toLocaleString()}</button>
+      <p className="flex items-center gap-2 font-semibold"><Crown className="h-4 w-4 text-silver-foreground" />Become a Silver agent</p>
+      <p className="mt-1 text-xs text-muted-foreground">Pay ₦{PREMIUM_FEE.toLocaleString()} once from your wallet with your permission to unlock Self Services. After that, ₦500 is charged for each new work. Premium upgrade: Coming Soon.</p>
+      <Button disabled={busy} onClick={upgrade} className="mt-3 text-xs">{busy ? "Upgrading…" : `Become Silver · ₦${PREMIUM_FEE.toLocaleString()}`}</Button>
       {msg && <p className="mt-2 text-xs">{msg}</p>}
     </div>
   );
@@ -46,7 +48,7 @@ export function WhatsAppCard({ premium }: { premium: boolean }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4">
       <div className="min-w-0"><p className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4 text-success" />AMB WhatsApp group</p>
-        <p className="text-xs text-muted-foreground">{premium ? "As a premium user you must join our WhatsApp group." : "Join our community for updates and support."}</p></div>
+        <p className="text-xs text-muted-foreground">{premium ? "As a Silver agent you must join our WhatsApp group." : "Join our community for updates and support."}</p></div>
       <a href={link.data} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg bg-success px-4 py-2 text-xs font-semibold text-primary-foreground">Join group</a>
     </div>
   );

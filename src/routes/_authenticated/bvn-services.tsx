@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import { BVN_MOD_BANKS, BVN_MOD_CATEGORIES, BVN_MOD_INSTRUCTIONS, BVN_SERVICES, BVN_VERIFICATIONS, isValidBvn, type BvnModType } from "@/lib/bvn";
+import { ServiceRequestForm } from "@/components/service-request-form";
 
 const accountOptions = (userId: string) => queryOptions({
   queryKey: ["bvn-account", userId],
@@ -166,7 +167,7 @@ function BvnPage() {
             <div className="mt-5 grid gap-3 sm:grid-cols-2">{BVN_SERVICES.map((name) => <Button key={name} variant="outline" onClick={() => setSelected(name)} className="justify-start bg-card text-xs"><ChevronRight />{name}</Button>)}</div>
           </section> : <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold">{selected}</h2><Button variant="ghost" size="sm" onClick={() => setSelected(null)}><ArrowLeft />All BVN services</Button></div>
-            {selected === "BVN Verification" ? BVN_VERIFICATIONS.map((option, index) => <VerificationForm key={option.name} option={option} index={index} />) : selected === "BVN Modification" ? <ModificationForm /> : <p role="status" className="border-l-2 border-primary bg-secondary/50 p-4 text-sm text-muted-foreground">{selected} is not available yet. No wallet charge has been made.</p>}
+            {selected === "BVN Verification" ? BVN_VERIFICATIONS.map((option, index) => <VerificationForm key={option.name} option={option} index={index} />) : selected === "BVN Modification" ? <ModificationForm /> : selected === "BVN Android User" ? <ServiceRequestForm service="BVN Android User" /> : <p role="status" className="border-l-2 border-primary bg-secondary/50 p-4 text-sm text-muted-foreground">{selected} is not available yet. No wallet charge has been made.</p>}
           </section>}
           <section className="border-t border-border pt-6">
             <h2 className="text-center text-lg font-semibold">{selected === "BVN Modification" ? "BVN Modification Transaction History" : selected === "BVN Verification" ? "BVN Verification Transaction History" : "BVN Transaction History"}</h2>

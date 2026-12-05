@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ComponentType } from "react";
 import {
-  Award, BookOpen, Box, Building2, ChevronDown, Clock, GraduationCap, HelpCircle,
+  Award, BookOpen, Box, Building2, ChevronDown, Clock, FileText, GraduationCap, HelpCircle,
   LayoutGrid, Lock, LogOut, Menu, Newspaper, Settings, ShieldCheck, Smartphone,
   Tv, User, Wallet, Wifi, X, Zap,
 } from "lucide-react";
 import logo from "@/assets/amb-logo.png.asset.json";
 
 type Icon = ComponentType<{ className?: string }>;
-type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime";
+type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb";
 
 export type NavItem = { label: string; icon: Icon; to?: RoutePath; desc?: string };
 export type NavGroup = { label: string; icon: Icon; items: NavItem[] };
@@ -31,7 +31,8 @@ export const NAV: NavEntry[] = [
   {
     label: "Business & CAC", icon: Building2,
     items: [
-      { label: "CAC Registrations", icon: Building2, desc: "Name reservation, NGO, business" },
+      { label: "CAC Registrations", icon: Building2, to: "/cac-registrations", desc: "Company and Business Name" },
+      { label: "Tax / JTB Services", icon: FileText, to: "/tax-jtb", desc: "Individual and TIN certificates" },
       { label: "Newspaper Services", icon: Newspaper, desc: "Name and company publications" },
     ],
   },
@@ -53,7 +54,7 @@ export const NAV: NavEntry[] = [
     ],
   },
   { label: "Transactions", icon: Clock, desc: "Every service you used" },
-  { label: "Account Settings", icon: Settings, desc: "Profile and security" },
+  { label: "My Profile", icon: Settings, to: "/profile", desc: "Personal details and membership" },
 ];
 
 type Props = { userName: string; admin: boolean; superAdmin: boolean; onSignOut: () => void };
