@@ -4,6 +4,8 @@ import { Crown, MessageSquare, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { SILVER_FEE } from "@/lib/membership";
+import { usePrices } from "@/lib/prices";
+
 
 export const PREMIUM_FEE = SILVER_FEE;
 
@@ -23,8 +25,11 @@ export function UpgradeCard({ onDone }: { onDone?: () => void }) {
   const qc = useQueryClient();
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const price = usePrices();
+  const PREMIUM_FEE = price("Silver membership", SILVER_FEE);
+  const work = price("Self Services", 500);
   const upgrade = async () => {
-    if (!confirm(`With your permission, ₦${PREMIUM_FEE.toLocaleString()} will be deducted once from your wallet to become a Silver agent. New Self Services work costs ₦500. Continue?`)) return;
+    if (!confirm(`With your permission, ₦${PREMIUM_FEE.toLocaleString()} will be deducted once from your wallet to become a Silver agent. New Self Services work costs ₦${work.toLocaleString()}. Continue?`)) return;
     setBusy(true); setMsg("");
     const { error } = await supabase.rpc("become_premium");
     setBusy(false);

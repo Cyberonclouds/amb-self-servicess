@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, ShieldCheck, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { CAC_TYPES, SELF_SERVICES, SESSION_FEE, type Access } from "@/lib/amb";
+import { usePrices } from "@/lib/prices";
+import { CAC_TYPES, SELF_SERVICES, SESSION_FEE as DEFAULT_FEE, type Access } from "@/lib/amb";
 import { AuthenticatorCode } from "@/components/authenticator-code";
 import { CopyButton } from "@/components/copy-button";
 import { UpgradeCard, usePremium } from "@/components/community";
@@ -39,6 +40,8 @@ function SelfServices() {
   const staff = useQuery({ queryKey: ["staff", user.id], queryFn: async () => ((await supabase.from("user_roles").select("role").eq("user_id", user.id)).data ?? []).some((r) => r.role === "admin" || r.role === "super_admin") });
   const locked = !premium.isLoading && !staff.isLoading && !premium.data && !staff.data;
   const qc = useQueryClient();
+  const price = usePrices();
+  const SESSION_FEE = price("Self Services", DEFAULT_FEE);
   const [mode, setMode] = useState<"ask" | "new" | "old" | "auth">("ask");
   const [service, setService] = useState("");
   const [type, setType] = useState("");

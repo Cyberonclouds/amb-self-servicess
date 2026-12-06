@@ -6,6 +6,7 @@ import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, isSuperAdmin, naira } from "@/lib/amb";
+import { usePrices } from "@/lib/prices";
 import { NIN_IPE_FEE, NIN_MODIFICATIONS, NIN_PERSONALIZATION_FEE, NIN_SERVICES, NIN_VALIDATION_PURPOSES, NIN_VERIFY_BY_NIN, NIN_VERIFY_BY_PHONE, NIN_VERIFY_DEMOGRAPHIC_FEE, batchLines, isValidNin, isValidPhone, isValidTrackingId, type NinService } from "@/lib/nin";
 
 const accountOptions = (userId: string) => queryOptions({
@@ -62,17 +63,18 @@ function SingleInput({ id, label, fee, note, placeholder, button, check, error, 
 }
 
 function Verification() {
+  const price = usePrices();
   const [first, setFirst] = useState(""); const [last, setLast] = useState(""); const [gender, setGender] = useState(""); const [dob, setDob] = useState(""); const [msg, setMsg] = useState("");
   return <>
     <Panel title="Verification With NIN No." icon={<IdCard className="h-4 w-4" />}>
-      {NIN_VERIFY_BY_NIN.map((v, i) => <SingleInput key={v.name} id={`nin-v${i}`} label={v.name} fee={v.fee} note={v.note} placeholder="NIN Number" button="Verify With NIN Now" check={isValidNin} error="Enter a valid 11-digit NIN." tone="blue" />)}
+      {NIN_VERIFY_BY_NIN.map((v, i) => <SingleInput key={v.name} id={`nin-v${i}`} label={v.name} fee={price(`NIN by NIN:${v.name}`, v.fee)} note={v.note} placeholder="NIN Number" button="Verify With NIN Now" check={isValidNin} error="Enter a valid 11-digit NIN." tone="blue" />)}
     </Panel>
     <Panel title="Verification With Phone No." icon={<Phone className="h-4 w-4" />} tone="orange">
-      {NIN_VERIFY_BY_PHONE.map((v, i) => <SingleInput key={v.name} id={`phone-v${i}`} label={v.name} fee={v.fee} note={v.note} placeholder="Phone Number" button="Verify with Phone No. Now" check={isValidPhone} error="Enter a valid 11-digit phone number starting with 0." tone="orange" />)}
+      {NIN_VERIFY_BY_PHONE.map((v, i) => <SingleInput key={v.name} id={`phone-v${i}`} label={v.name} fee={price(`NIN by phone:${v.name}`, v.fee)} note={v.note} placeholder="Phone Number" button="Verify with Phone No. Now" check={isValidPhone} error="Enter a valid 11-digit phone number starting with 0." tone="orange" />)}
     </Panel>
     <Panel title="Verification With Demographic Info" icon={<Users className="h-4 w-4" />}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setMsg(first.trim() && last.trim() && gender && dob ? NOT_READY : "Fill in first name, last name, gender and date of birth."); }}>
-        <Note><p className="font-semibold text-foreground">Version 1</p><p>Cost: {naira(NIN_VERIFY_DEMOGRAPHIC_FEE)}</p><p className="mt-1">Returns the full name, date of birth and other details of the supplied demographic info if valid.</p></Note>
+        <Note><p className="font-semibold text-foreground">Version 1</p><p>Cost: {naira(price("NIN demographic", NIN_VERIFY_DEMOGRAPHIC_FEE))}</p><p className="mt-1">Returns the full name, date of birth and other details of the supplied demographic info if valid.</p></Note>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1 text-xs font-medium">First Name *<input value={first} onChange={(e) => setFirst(e.target.value)} placeholder="First Name" className={field} /></label>
           <label className="space-y-1 text-xs font-medium">Last Name *<input value={last} onChange={(e) => setLast(e.target.value)} placeholder="Last Name" className={field} /></label>
@@ -87,13 +89,14 @@ function Verification() {
 }
 
 function Modification() {
+  const price = usePrices();
   const [nin, setNin] = useState(""); const [type, setType] = useState(""); const [msg, setMsg] = useState("");
   return <Panel title="NIN Modification" icon={<IdCard className="h-4 w-4" />}>
     <Note><p className="font-semibold text-foreground">Instruction</p>If you are submitting a name or other modification, please type all the names — first name, last name and middle name — accordingly. Thanks.</Note>
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setMsg(!type ? "Select a modification type." : !isValidNin(nin) ? "Enter a valid 11-digit NIN." : NOT_READY); }}>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-xs font-medium">NIN Number<input inputMode="numeric" maxLength={11} value={nin} onChange={(e) => { setNin(e.target.value); setMsg(""); }} className={field} /></label>
-        <label className="space-y-1 text-xs font-medium">Modification Type<select value={type} onChange={(e) => { setType(e.target.value); setMsg(""); }} className={field}><option value="">Select Modification Type</option>{NIN_MODIFICATIONS.map((m) => <option key={m.name} value={m.name}>{m.name} ({naira(m.fee)})</option>)}</select></label>
+        <label className="space-y-1 text-xs font-medium">Modification Type<select value={type} onChange={(e) => { setType(e.target.value); setMsg(""); }} className={field}><option value="">Select Modification Type</option>{NIN_MODIFICATIONS.map((m) => <option key={m.name} value={m.name}>{m.name} ({naira(price(`NIN Mod:${m.name}`, m.fee))})</option>)}</select></label>
       </div>
       <Button type="submit" className="bg-success text-white hover:bg-success/90">Process</Button>
       <Status text={msg} />
@@ -115,17 +118,19 @@ function Batch({ title, tone, instruction, label, children, extraOk, extraError 
 }
 
 function Validation() {
+  const price = usePrices();
   const [purpose, setPurpose] = useState("");
   return <Batch title="Instant NIN Validation" tone="orange" label="Enter NINs (One per line)" extraOk={!!purpose} extraError="Select a purpose."
     instruction="After submitting your NIN it will be processed immediately. You will receive an email notification once it is processed — copy the reference number from it and track it from the menu. Some NINs take more than 24 hours to be validated.">
-    <label className="block space-y-1 text-xs font-medium">Purpose<select value={purpose} onChange={(e) => setPurpose(e.target.value)} className={field}><option value="">Select Purpose</option>{NIN_VALIDATION_PURPOSES.map((p) => <option key={p.name} value={p.name}>{p.name} ({naira(p.fee)}) Each</option>)}</select></label>
+    <label className="block space-y-1 text-xs font-medium">Purpose<select value={purpose} onChange={(e) => setPurpose(e.target.value)} className={field}><option value="">Select Purpose</option>{NIN_VALIDATION_PURPOSES.map((p) => <option key={p.name} value={p.name}>{p.name} ({naira(price(`NIN Validation:${p.name}`, p.fee))}) Each</option>)}</select></label>
   </Batch>;
 }
 
 function Personalization() {
+  const price = usePrices();
   const [id, setId] = useState(""); const [msg, setMsg] = useState("");
   return <Panel title="Personalization V1" icon={<IdCard className="h-4 w-4" />}>
-    <span className="inline-block rounded-md bg-secondary px-3 py-1 text-xs font-bold text-primary">Cost: {naira(NIN_PERSONALIZATION_FEE)}</span>
+    <span className="inline-block rounded-md bg-secondary px-3 py-1 text-xs font-bold text-primary">Cost: {naira(price("NIN Personalization", NIN_PERSONALIZATION_FEE))}</span>
     <Note>Type your tracking ID to get your NIN or print the long slip. If the result is not instant, re-query the transaction from the list below. Thanks.</Note>
     <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setMsg(isValidTrackingId(id.trim()) ? NOT_READY : "Enter a 15-character tracking ID (letters and numbers only)."); }}>
       <label className="block space-y-1 text-xs font-medium">Tracking ID (15 alphanumeric characters)<input maxLength={15} value={id} onChange={(e) => { setId(e.target.value); setMsg(""); }} placeholder="e.g. aser122wertyuio" className={field} /></label>
@@ -142,6 +147,7 @@ const HISTORY_TITLE: Record<NinService, string> = {
 };
 
 function NinPage() {
+  const price = usePrices();
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(accountOptions(user.id));
   const navigate = useNavigate();
@@ -173,7 +179,7 @@ function NinPage() {
           {selected === "NIN Verification" && <Verification />}
           {selected === "NIN Modification" && <Modification />}
           {selected === "NIN Instant IPE" && <Batch title="NIN Instant IPE" label="Tracking IDs (One per line)" extraOk={!!ipeType} extraError="" instruction="Instant IPE takes 10 to 30 minutes to be processed. An unsuccessful status means the IPE is receiving attention — do not panic.">
-            <label className="block space-y-1 text-xs font-medium">IPE Type<select className={field} defaultValue="ipe"><option value="ipe">NIN Instant IPE ({naira(NIN_IPE_FEE)} Each)</option></select></label>
+            <label className="block space-y-1 text-xs font-medium">IPE Type<select className={field} defaultValue="ipe"><option value="ipe">NIN Instant IPE ({naira(price("NIN IPE", NIN_IPE_FEE))} Each)</option></select></label>
           </Batch>}
           {selected === "Instant NIN Validation" && <Validation />}
           {selected === "Personalization [New]" && <Personalization />}

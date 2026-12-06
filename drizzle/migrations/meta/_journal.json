@@ -64,6 +64,13 @@
       "when": 1796486485904,
       "tag": "0008_silver_membership_and_safe_intake",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796554541014,
+      "tag": "0009_academy_and_price_control",
+      "breakpoints": true
     }
   ]
 }

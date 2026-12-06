@@ -8,7 +8,7 @@ import {
 import logo from "@/assets/amb-logo.png.asset.json";
 
 type Icon = ComponentType<{ className?: string }>;
-type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb";
+type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb" | "/academy";
 
 export type NavItem = { label: string; icon: Icon; to?: RoutePath; desc?: string };
 export type NavGroup = { label: string; icon: Icon; items: NavItem[] };
@@ -50,7 +50,7 @@ export const NAV: NavEntry[] = [
     items: [
       { label: "Result Checker", icon: BookOpen, desc: "NECO, NABTEB, WAEC, NTAIS" },
       { label: "JAMB Services", icon: Award, desc: "Result upload, change course" },
-      { label: "AMB Academy", icon: GraduationCap, desc: "Learn registration services" },
+      { label: "AMB Academy", icon: GraduationCap, to: "/academy", desc: "Hausa and English video lessons" },
     ],
   },
   { label: "Transactions", icon: Clock, desc: "Every service you used" },

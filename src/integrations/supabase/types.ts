@@ -14,6 +14,64 @@ export type Database = {
   }
   public: {
     Tables: {
+      academy_purchases: {
+        Row: {
+          created_at: string
+          user_id: string
+          video_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "academy_purchases_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "academy_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      academy_videos: {
+        Row: {
+          created_at: string
+          fee: number
+          id: string
+          language: string
+          published: boolean
+          title: string
+          video_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fee?: number
+          id?: string
+          language: string
+          published?: boolean
+          title: string
+          video_path: string
+        }
+        Update: {
+          created_at?: string
+          fee?: number
+          id?: string
+          language?: string
+          published?: boolean
+          title?: string
+          video_path?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           key: string
@@ -144,6 +202,25 @@ export type Database = {
           state?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      service_prices: {
+        Row: {
+          key: string
+          price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          price: number
+          updated_at?: string
+        }
+        Update: {
+          key?: string
+          price?: number
+          updated_at?: string
         }
         Relationships: []
       }
@@ -331,6 +408,7 @@ export type Database = {
         Returns: string
       }
       become_premium: { Args: Record<PropertyKey, never>; Returns: undefined }
+      buy_video: { Args: { _video_id: string }; Returns: undefined }
       create_work: {
         Args: { _name: string; _service: string; _type: string }
         Returns: {

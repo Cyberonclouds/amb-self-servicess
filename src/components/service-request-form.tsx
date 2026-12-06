@@ -3,6 +3,8 @@ import { Plus, Trash2, FileCheck2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NIGERIAN_STATES, PROPRIETOR_FIELDS, SERVICE_FORMS, validateRequest, type FieldSpec, type ServiceForm, type ServiceName } from "@/lib/service-requests";
 import { naira } from "@/lib/amb";
+import { usePrices } from "@/lib/prices";
+
 
 function RequestField({ spec, value, onChange, prefix }: { spec: FieldSpec; value: unknown; onChange: (v: string | File | undefined) => void; prefix: string }) {
   const id = `${prefix}-${spec.name}`;
@@ -20,6 +22,7 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
   const form: ServiceForm = SERVICE_FORMS[service];
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [proprietors, setProprietors] = useState<Record<string, unknown>[]>(Array.from({ length: form.proprietors?.min ?? 0 }, () => ({})));
+  const price = usePrices();
   const [attested, setAttested] = useState(false);
   const [error, setError] = useState("");
   const [reviewed, setReviewed] = useState(false);
@@ -30,7 +33,7 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
     setError(""); setReviewed(true);
   };
   return <form noValidate onSubmit={review} className="space-y-7">
-    <div className="border-l-4 border-success bg-success/10 p-4"><p className="font-semibold">{form.title} · {naira(form.fee)}</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{form.intro}</p></div>
+    <div className="border-l-4 border-success bg-success/10 p-4"><p className="font-semibold">{form.title} · {naira(price(`Form:${form.service}`, form.fee))}</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{form.intro}</p></div>
     <p role="status" className="flex gap-2 border-l-2 border-primary bg-secondary/40 p-3 text-xs leading-relaxed"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" />Application processing is not connected yet. No wallet deduction or document upload will take place.</p>
     {form.sections.map(section => <section key={section.title} className="space-y-4"><h3 className="border-b border-border pb-3 text-lg font-semibold">{section.title}</h3>
       {form.proprietors && <label className="block text-xs font-semibold">Classification<input readOnly value={form.title === "Company" ? "Company Registration" : "Business Name Registration"} className="mt-2 h-11 w-full rounded-md border border-input bg-muted px-3 text-sm" /></label>}

@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import { BVN_MOD_BANKS, BVN_MOD_CATEGORIES, BVN_MOD_INSTRUCTIONS, BVN_SERVICES, BVN_VERIFICATIONS, isValidBvn, type BvnModType } from "@/lib/bvn";
+import { usePrices } from "@/lib/prices";
 import { ServiceRequestForm } from "@/components/service-request-form";
 
 const accountOptions = (userId: string) => queryOptions({
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/_authenticated/bvn-services")({
 function VerificationForm({ option, index }: { option: (typeof BVN_VERIFICATIONS)[number]; index: number }) {
   const [bvn, setBvn] = useState("");
   const [message, setMessage] = useState("");
+  const price = usePrices();
   return (
     <section className="overflow-hidden rounded-lg border border-border bg-card">
       <h3 className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold ${index === 0 ? "bg-primary text-primary-foreground" : "bg-brand-deep text-primary-foreground"}`}><ShieldCheck className="h-4 w-4" />{option.name}</h3>
@@ -51,7 +53,7 @@ function VerificationForm({ option, index }: { option: (typeof BVN_VERIFICATIONS
         setMessage(isValidBvn(bvn) ? "Verification is not available yet. No wallet charge has been made." : "Enter a valid 11-digit BVN number.");
       }}>
         <div className="border-l-2 border-primary bg-secondary/50 p-4">
-          <span className="inline-block rounded-md bg-success/10 px-3 py-1 text-xs font-bold text-success">{naira(option.fee)}</span>
+          <span className="inline-block rounded-md bg-success/10 px-3 py-1 text-xs font-bold text-success">{naira(price(`BVN:${option.name}`, option.fee))}</span>
           <p className="mt-3 text-sm text-muted-foreground">{option.description}</p>
         </div>
         <div className="space-y-2">
@@ -74,7 +76,9 @@ function ModificationForm() {
   const [started, setStarted] = useState(false);
   const markStart = () => { if (!started) { setStarted(true); window.__lovableEvents?.track?.("project.bvn_mod_form_started", {}); } };
   const field = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-ring";
-  const fee = type ? BVN_MOD_CATEGORIES[type].find((c) => c.name === category)?.fee : undefined;
+  const rawFee = type ? BVN_MOD_CATEGORIES[type].find((c) => c.name === category)?.fee : undefined;
+  const price = usePrices();
+  const fee = type && rawFee !== undefined ? price(`BVN Mod:${type}:${category}`, rawFee) : undefined;
   return (
     <section className="overflow-hidden rounded-lg border border-border bg-card">
       <h3 className="flex items-center gap-2 px-4 py-3 text-sm font-semibold text-primary-foreground" style={{ background: "linear-gradient(90deg,#f59e0b,#d97706)" }}><PencilLine className="h-4 w-4" />BVN Modification</h3>
