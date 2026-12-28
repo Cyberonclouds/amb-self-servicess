@@ -1,4 +1,13 @@
-export const CAC_TYPES = ["Business Name", "Limited Liability", "NGO", "PLC", "Annual Return", "Upgration"];
+export const CAC_TYPES = [
+  "Business Name",
+  "Limited Liability",
+  "NGO",
+  "PLC",
+  "Annual Return",
+  "Upgration From Business to Company",
+  "Change of Company Names",
+  "Adding/Change of Directors",
+];
 export const AUTHENTICATOR_PERIOD = 30;
 
 export function normalizeAuthenticatorKey(value: string) {

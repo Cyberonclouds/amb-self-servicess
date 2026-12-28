@@ -6,7 +6,9 @@ import { generateAuthenticatorCode } from "@/lib/totp.server";
 const RFC_KEY = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 describe("Self Services corrections", () => {
   it("accepts Annual Return", () => expect(CAC_TYPES).toContain("Annual Return"));
-  it("accepts Upgration", () => expect(CAC_TYPES).toContain("Upgration"));
+  it("accepts Upgration From Business to Company", () => expect(CAC_TYPES).toContain("Upgration From Business to Company"));
+  it("accepts Change of Company Names", () => expect(CAC_TYPES).toContain("Change of Company Names"));
+  it("accepts Adding/Change of Directors", () => expect(CAC_TYPES).toContain("Adding/Change of Directors"));
   it("generates the RFC Google-compatible six-digit code", () => {
     expect(generateAuthenticatorCode(RFC_KEY, 59000).code).toBe("287082");
   });

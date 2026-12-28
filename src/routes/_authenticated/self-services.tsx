@@ -112,7 +112,7 @@ function SelfServices() {
             </div>
             {service === "CAC" && <>
               <p className="text-sm font-semibold">Type of CAC</p>
-              <div className="grid grid-cols-2 gap-3">{CAC_TYPES.map((t) => <button key={t} className={opt(type === t)} onClick={() => setType(t)}>{t}</button>)}</div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{CAC_TYPES.map((t) => <button key={t} className={opt(type === t)} onClick={() => setType(t)}>{t}</button>)}</div>
             </>}
             {service && (service !== "CAC" || type) && <>
               <p className="text-sm font-semibold">{service === "CAC" ? "Company name (first registration name)" : service === "Court Affidavit" ? "Name of affidavit" : "Name of work"}</p>
@@ -139,6 +139,7 @@ function SelfServices() {
           <div className="space-y-3 rounded-xl border border-border bg-card p-5">
             <p className="text-xs text-muted-foreground">{access.service}{access.type ? ` · ${access.type}` : ""}</p>
             <p className="font-semibold">{access.name}</p>
+            <Field label="Token code" value={access.token} />
             <AuthenticatorCode token={access.token} />
             <Field label="Username" value={access.username} />
             <Field label="Password" value={access.password} />
