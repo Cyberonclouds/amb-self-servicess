@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BVN_MOD_CATEGORIES, BVN_VERIFICATIONS } from "./bvn";
 import { NIN_IPE_FEE, NIN_MODIFICATIONS, NIN_PERSONALIZATION_FEE, NIN_VALIDATION_PURPOSES, NIN_VERIFY_BY_NIN, NIN_VERIFY_BY_PHONE, NIN_VERIFY_DEMOGRAPHIC_FEE } from "./nin";
-import { SERVICE_FORMS } from "./service-requests";
+import { SERVICE_FORMS, type ServiceForm } from "./service-requests";
 import { SILVER_FEE } from "./membership";
 
 export type PriceItem = { key: string; group: string; label: string; price: number };
@@ -20,7 +20,7 @@ export const PRICE_ITEMS: PriceItem[] = [
   { key: "NIN IPE", group: "NIN IPE", label: "Instant IPE (each)", price: NIN_IPE_FEE },
   ...NIN_VALIDATION_PURPOSES.map((p) => ({ key: `NIN Validation:${p.name}`, group: "NIN Validation", label: p.name, price: p.fee })),
   { key: "NIN Personalization", group: "NIN Personalization", label: "Personalization", price: NIN_PERSONALIZATION_FEE },
-  ...Object.values(SERVICE_FORMS).map((f) => ({ key: `Form:${f.service}`, group: "Registrations", label: f.title, price: f.fee })),
+  ...(Object.values(SERVICE_FORMS) as ServiceForm[]).filter((f) => !f.pricing).map((f) => ({ key: `Form:${f.service}`, group: "Service Requests", label: f.title, price: f.fee })),
 ];
 
 export function resolvePrice(overrides: Record<string, number>, key: string, fallback: number) {

@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, isSuperAdmin, naira } from "@/lib/amb";
 import { usePrices } from "@/lib/prices";
-import { NIN_IPE_FEE, NIN_MODIFICATIONS, NIN_PERSONALIZATION_FEE, NIN_SERVICES, NIN_VALIDATION_PURPOSES, NIN_VERIFY_BY_NIN, NIN_VERIFY_BY_PHONE, NIN_VERIFY_DEMOGRAPHIC_FEE, batchLines, isValidNin, isValidPhone, isValidTrackingId, type NinService } from "@/lib/nin";
+import { ServiceRequestForm } from "@/components/service-request-form";
+import { NIN_IPE_FEE, NIN_PERSONALIZATION_FEE, NIN_SERVICES, NIN_VALIDATION_PURPOSES, NIN_VERIFY_BY_NIN, NIN_VERIFY_BY_PHONE, NIN_VERIFY_DEMOGRAPHIC_FEE, batchLines, isValidNin, isValidPhone, isValidTrackingId, type NinService } from "@/lib/nin";
 
 const accountOptions = (userId: string) => queryOptions({
   queryKey: ["nin-account", userId],
@@ -89,18 +90,9 @@ function Verification() {
 }
 
 function Modification() {
-  const price = usePrices();
-  const [nin, setNin] = useState(""); const [type, setType] = useState(""); const [msg, setMsg] = useState("");
   return <Panel title="NIN Modification" icon={<IdCard className="h-4 w-4" />}>
     <Note><p className="font-semibold text-foreground">Instruction</p>If you are submitting a name or other modification, please type all the names — first name, last name and middle name — accordingly. Thanks.</Note>
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); setMsg(!type ? "Select a modification type." : !isValidNin(nin) ? "Enter a valid 11-digit NIN." : NOT_READY); }}>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="space-y-1 text-xs font-medium">NIN Number<input inputMode="numeric" maxLength={11} value={nin} onChange={(e) => { setNin(e.target.value); setMsg(""); }} className={field} /></label>
-        <label className="space-y-1 text-xs font-medium">Modification Type<select value={type} onChange={(e) => { setType(e.target.value); setMsg(""); }} className={field}><option value="">Select Modification Type</option>{NIN_MODIFICATIONS.map((m) => <option key={m.name} value={m.name}>{m.name} ({naira(price(`NIN Mod:${m.name}`, m.fee))})</option>)}</select></label>
-      </div>
-      <Button type="submit" className="bg-success text-white hover:bg-success/90">Process</Button>
-      <Status text={msg} />
-    </form>
+    <ServiceRequestForm service="NIN Modification" />
   </Panel>;
 }
 

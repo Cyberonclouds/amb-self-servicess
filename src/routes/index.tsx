@@ -9,6 +9,7 @@ import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
 import { DashboardNews } from "@/components/dashboard-news";
 import { CopyButton } from "@/components/copy-button";
 import { SilverBadge, SuggestionBox, UpgradeCard, WhatsAppCard, usePremium } from "@/components/community";
+import { MyServiceRequests } from "@/components/service-requests-manager";
 import { PullRefresh } from "@/components/pull-refresh";
 import { Button } from "@/components/ui/button";
 
@@ -46,7 +47,7 @@ const services = [
   ["Airtime", "Recharge any network", "Instant delivery", Smartphone, "bg-destructive/10 text-destructive", ["MTN", "GLO", "AIRTEL", "9MOBILE"], "Bills"],
   ["Cable Subscriptions", "Renew your TV packages", "Instant activation", Tv, "bg-chart-1/10 text-chart-1", ["GOtv", "DStv", "Startimes", "Others"], "Bills"],
   ["Electricity Bills", "Pay electricity bills", "Instant confirmation", Zap, "bg-chart-1/10 text-chart-1", ["Prepaid", "Postpaid", "Token", "All Discos"], "Bills"],
-  ["Result Checker", "Exam result pins", "Instant pins", BookOpen, "bg-chart-3/10 text-chart-3", ["NECO", "NABTEB", "WAEC", "NTAIS"], "Education"],
+  ["Result Checker", "Exam result checker tokens", "Service charges apply", BookOpen, "bg-chart-3/10 text-chart-3", ["NECO", "NABTEB", "WAEC", "NTAIS"], "Education"],
   ["JAMB Services", "JAMB support services", "Service charges apply", Award, "bg-success/10 text-success", ["Result Upload", "Change Course", "Change Institution", "NTAIS"], "Education"],
   ["AMB Academy", "Learn registration services", "Courses from free", GraduationCap, "bg-destructive/10 text-destructive", ["Registration courses"], "Education"],
 ] as const;
@@ -133,7 +134,7 @@ function Index() {
           </div>
           <div className="grid gap-4 md:grid-cols-3">
             {services.filter((s) => cat === "All services" || s[6] === cat).map(([t, d, f, I, c, items]) => (
-              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "CAC Registrations" && <Link to="/cac-registrations" search={{ tab: "CAC Company" }} className="absolute inset-0" aria-label="Open CAC Registrations" />}{t === "Tax / JTB Services" && <Link to="/tax-jtb" search={{ tab: "JTB Individual Certificate" }} className="absolute inset-0" aria-label="Open Tax / JTB Services" />}{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}{t === "BVN Services" && <Link to="/bvn-services" className="absolute inset-0" aria-label="Open BVN Services" />}{t === "Data" && <Link to="/data-airtime" search={{ tab: "data" }} className="absolute inset-0" aria-label="Open Data" />}{t === "Airtime" && <Link to="/data-airtime" search={{ tab: "airtime" }} className="absolute inset-0" aria-label="Open Airtime" />}{t === "AMB Academy" && <Link to="/academy" className="absolute inset-0" aria-label="Open AMB Academy" />}{t === "NIN Services" && <Link to="/nin-services" className="absolute inset-0" aria-label="Open NIN Services" />}
+              <Card key={t} className="relative cursor-pointer p-4 transition hover:shadow-md">{t === "CAC Registrations" && <Link to="/cac-registrations" search={{ tab: "CAC Company" }} className="absolute inset-0" aria-label="Open CAC Registrations" />}{t === "Tax / JTB Services" && <Link to="/tax-jtb" search={{ tab: "JTB Individual Certificate" }} className="absolute inset-0" aria-label="Open Tax / JTB Services" />}{t === "Self Services" && <Link to="/self-services" className="absolute inset-0" aria-label="Open Self Services" />}{t === "BVN Services" && <Link to="/bvn-services" className="absolute inset-0" aria-label="Open BVN Services" />}{t === "Data" && <Link to="/data-airtime" search={{ tab: "data" }} className="absolute inset-0" aria-label="Open Data" />}{t === "Airtime" && <Link to="/data-airtime" search={{ tab: "airtime" }} className="absolute inset-0" aria-label="Open Airtime" />}{t === "AMB Academy" && <Link to="/academy" className="absolute inset-0" aria-label="Open AMB Academy" />}{t === "NIN Services" && <Link to="/nin-services" className="absolute inset-0" aria-label="Open NIN Services" />}{t === "Newspaper Services" && <Link to="/newspaper-services" search={{ tab: "Newspaper Change of Name" }} className="absolute inset-0" aria-label="Open Newspaper Services" />}{t === "Result Checker" && <Link to="/result-checker" search={{ tab: "Result Checker NECO" }} className="absolute inset-0" aria-label="Open Result Checker" />}{t === "JAMB Services" && <Link to="/jamb-services" search={{ tab: "JAMB Result Upload" }} className="absolute inset-0" aria-label="Open JAMB Services" />}
                 <div className={`grid h-9 w-9 place-items-center rounded-lg ${c}`}><I className="h-4 w-4" /></div>
                 <p className="mt-4 font-semibold">{t}</p><p className="mt-1 text-[11px] text-muted-foreground">{d}</p>
                 <ul className="mt-3 space-y-1">{items.map((x) => <li key={x} className="flex items-center gap-2 text-[11px] text-muted-foreground"><span className="h-1 w-1 rounded-full bg-primary" />{x}</li>)}</ul>
@@ -154,6 +155,8 @@ function Index() {
               {works.data?.length === 0 && <p className="text-xs text-muted-foreground">No tokens yet. Start a new work in Self Services.</p>}
             </div>
           </Card>
+
+          <MyServiceRequests userId={user.id} />
 
           <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
             <Card className="p-5"><h3 className="text-lg font-semibold">Transaction history</h3><p className="text-xs text-muted-foreground">Every service you used, with its fee</p>

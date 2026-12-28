@@ -8,7 +8,7 @@ import {
 import logo from "@/assets/amb-logo.png.asset.json";
 
 type Icon = ComponentType<{ className?: string }>;
-type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb" | "/academy";
+type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb" | "/newspaper-services" | "/result-checker" | "/jamb-services" | "/academy";
 
 export type NavItem = { label: string; icon: Icon; to?: RoutePath; desc?: string };
 export type NavGroup = { label: string; icon: Icon; items: NavItem[] };
@@ -33,7 +33,7 @@ export const NAV: NavEntry[] = [
     items: [
       { label: "CAC Registrations", icon: Building2, to: "/cac-registrations", desc: "Company and Business Name" },
       { label: "Tax / JTB Services", icon: FileText, to: "/tax-jtb", desc: "Individual and TIN certificates" },
-      { label: "Newspaper Services", icon: Newspaper, desc: "Name and company publications" },
+      { label: "Newspaper Services", icon: Newspaper, to: "/newspaper-services", desc: "Name and company publications" },
     ],
   },
   {
@@ -48,8 +48,8 @@ export const NAV: NavEntry[] = [
   {
     label: "Education & Results", icon: BookOpen,
     items: [
-      { label: "Result Checker", icon: BookOpen, desc: "NECO, NABTEB, WAEC, NTAIS" },
-      { label: "JAMB Services", icon: Award, desc: "Result upload, change course" },
+      { label: "Result Checker", icon: BookOpen, to: "/result-checker", desc: "NECO, NABTEB, WAEC, NTAIS" },
+      { label: "JAMB Services", icon: Award, to: "/jamb-services", desc: "Result upload, change course" },
       { label: "AMB Academy", icon: GraduationCap, to: "/academy", desc: "Hausa and English video lessons" },
     ],
   },

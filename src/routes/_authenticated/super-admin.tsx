@@ -8,6 +8,7 @@ import { DashboardNews } from "@/components/dashboard-news";
 import { StaffCommunity } from "@/components/community";
 import { AcademyManager } from "@/components/academy-manager";
 import { PriceControl } from "@/components/price-control";
+import { ServiceRequestsManager } from "@/components/service-requests-manager";
 
 export const Route = createFileRoute("/_authenticated/super-admin")({
   beforeLoad: async ({ context }) => { if (!(await isSuperAdmin(context.user.id))) throw redirect({ to: "/" }); },
@@ -65,6 +66,7 @@ function SuperAdmin() {
         <DashboardNews manage />
         <StaffCommunity />
         <PriceControl />
+        <ServiceRequestsManager />
         <AcademyManager />
         <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {stats.map(([l, v]) => <div key={l} className="rounded-xl border border-border bg-card p-5"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 text-2xl font-bold">{v}</p></div>)}

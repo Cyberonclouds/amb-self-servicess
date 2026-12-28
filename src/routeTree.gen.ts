@@ -17,8 +17,11 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBvnServicesRouteImport } from './routes/_authenticated/bvn-services'
 import { Route as AuthenticatedCacRegistrationsRouteImport } from './routes/_authenticated/cac-registrations'
 import { Route as AuthenticatedDataAirtimeRouteImport } from './routes/_authenticated/data-airtime'
+import { Route as AuthenticatedJambServicesRouteImport } from './routes/_authenticated/jamb-services'
+import { Route as AuthenticatedNewspaperServicesRouteImport } from './routes/_authenticated/newspaper-services'
 import { Route as AuthenticatedNinServicesRouteImport } from './routes/_authenticated/nin-services'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedResultCheckerRouteImport } from './routes/_authenticated/result-checker'
 import { Route as AuthenticatedSelfServicesRouteImport } from './routes/_authenticated/self-services'
 import { Route as AuthenticatedSuperAdminRouteImport } from './routes/_authenticated/super-admin'
 import { Route as AuthenticatedTaxJtbRouteImport } from './routes/_authenticated/tax-jtb'
@@ -65,6 +68,18 @@ const AuthenticatedDataAirtimeRoute =
     path: '/data-airtime',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedJambServicesRoute =
+  AuthenticatedJambServicesRouteImport.update({
+    id: '/jamb-services',
+    path: '/jamb-services',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedNewspaperServicesRoute =
+  AuthenticatedNewspaperServicesRouteImport.update({
+    id: '/newspaper-services',
+    path: '/newspaper-services',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNinServicesRoute =
   AuthenticatedNinServicesRouteImport.update({
     id: '/nin-services',
@@ -76,6 +91,12 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedResultCheckerRoute =
+  AuthenticatedResultCheckerRouteImport.update({
+    id: '/result-checker',
+    path: '/result-checker',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSelfServicesRoute =
   AuthenticatedSelfServicesRouteImport.update({
     id: '/self-services',
@@ -101,8 +122,11 @@ export interface FileRoutesByFullPath {
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
   '/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/data-airtime': typeof AuthenticatedDataAirtimeRoute
+  '/jamb-services': typeof AuthenticatedJambServicesRoute
+  '/newspaper-services': typeof AuthenticatedNewspaperServicesRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/result-checker': typeof AuthenticatedResultCheckerRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
   '/tax-jtb': typeof AuthenticatedTaxJtbRoute
@@ -115,8 +139,11 @@ export interface FileRoutesByTo {
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
   '/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/data-airtime': typeof AuthenticatedDataAirtimeRoute
+  '/jamb-services': typeof AuthenticatedJambServicesRoute
+  '/newspaper-services': typeof AuthenticatedNewspaperServicesRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/result-checker': typeof AuthenticatedResultCheckerRoute
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
   '/tax-jtb': typeof AuthenticatedTaxJtbRoute
@@ -131,8 +158,11 @@ export interface FileRoutesById {
   '/_authenticated/bvn-services': typeof AuthenticatedBvnServicesRoute
   '/_authenticated/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/_authenticated/data-airtime': typeof AuthenticatedDataAirtimeRoute
+  '/_authenticated/jamb-services': typeof AuthenticatedJambServicesRoute
+  '/_authenticated/newspaper-services': typeof AuthenticatedNewspaperServicesRoute
   '/_authenticated/nin-services': typeof AuthenticatedNinServicesRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/result-checker': typeof AuthenticatedResultCheckerRoute
   '/_authenticated/self-services': typeof AuthenticatedSelfServicesRoute
   '/_authenticated/super-admin': typeof AuthenticatedSuperAdminRoute
   '/_authenticated/tax-jtb': typeof AuthenticatedTaxJtbRoute
@@ -147,8 +177,11 @@ export interface FileRouteTypes {
     | '/bvn-services'
     | '/cac-registrations'
     | '/data-airtime'
+    | '/jamb-services'
+    | '/newspaper-services'
     | '/nin-services'
     | '/profile'
+    | '/result-checker'
     | '/self-services'
     | '/super-admin'
     | '/tax-jtb'
@@ -161,8 +194,11 @@ export interface FileRouteTypes {
     | '/bvn-services'
     | '/cac-registrations'
     | '/data-airtime'
+    | '/jamb-services'
+    | '/newspaper-services'
     | '/nin-services'
     | '/profile'
+    | '/result-checker'
     | '/self-services'
     | '/super-admin'
     | '/tax-jtb'
@@ -176,8 +212,11 @@ export interface FileRouteTypes {
     | '/_authenticated/bvn-services'
     | '/_authenticated/cac-registrations'
     | '/_authenticated/data-airtime'
+    | '/_authenticated/jamb-services'
+    | '/_authenticated/newspaper-services'
     | '/_authenticated/nin-services'
     | '/_authenticated/profile'
+    | '/_authenticated/result-checker'
     | '/_authenticated/self-services'
     | '/_authenticated/super-admin'
     | '/_authenticated/tax-jtb'
@@ -247,6 +286,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDataAirtimeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/jamb-services': {
+      id: '/_authenticated/jamb-services'
+      path: '/jamb-services'
+      fullPath: '/jamb-services'
+      preLoaderRoute: typeof AuthenticatedJambServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/newspaper-services': {
+      id: '/_authenticated/newspaper-services'
+      path: '/newspaper-services'
+      fullPath: '/newspaper-services'
+      preLoaderRoute: typeof AuthenticatedNewspaperServicesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/nin-services': {
       id: '/_authenticated/nin-services'
       path: '/nin-services'
@@ -259,6 +312,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/result-checker': {
+      id: '/_authenticated/result-checker'
+      path: '/result-checker'
+      fullPath: '/result-checker'
+      preLoaderRoute: typeof AuthenticatedResultCheckerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/self-services': {
@@ -291,8 +351,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBvnServicesRoute: typeof AuthenticatedBvnServicesRoute
   AuthenticatedCacRegistrationsRoute: typeof AuthenticatedCacRegistrationsRoute
   AuthenticatedDataAirtimeRoute: typeof AuthenticatedDataAirtimeRoute
+  AuthenticatedJambServicesRoute: typeof AuthenticatedJambServicesRoute
+  AuthenticatedNewspaperServicesRoute: typeof AuthenticatedNewspaperServicesRoute
   AuthenticatedNinServicesRoute: typeof AuthenticatedNinServicesRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedResultCheckerRoute: typeof AuthenticatedResultCheckerRoute
   AuthenticatedSelfServicesRoute: typeof AuthenticatedSelfServicesRoute
   AuthenticatedSuperAdminRoute: typeof AuthenticatedSuperAdminRoute
   AuthenticatedTaxJtbRoute: typeof AuthenticatedTaxJtbRoute
@@ -304,8 +367,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBvnServicesRoute: AuthenticatedBvnServicesRoute,
   AuthenticatedCacRegistrationsRoute: AuthenticatedCacRegistrationsRoute,
   AuthenticatedDataAirtimeRoute: AuthenticatedDataAirtimeRoute,
+  AuthenticatedJambServicesRoute: AuthenticatedJambServicesRoute,
+  AuthenticatedNewspaperServicesRoute: AuthenticatedNewspaperServicesRoute,
   AuthenticatedNinServicesRoute: AuthenticatedNinServicesRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedResultCheckerRoute: AuthenticatedResultCheckerRoute,
   AuthenticatedSelfServicesRoute: AuthenticatedSelfServicesRoute,
   AuthenticatedSuperAdminRoute: AuthenticatedSuperAdminRoute,
   AuthenticatedTaxJtbRoute: AuthenticatedTaxJtbRoute,
