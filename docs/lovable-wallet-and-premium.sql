@@ -155,7 +155,56 @@ begin
 end;
 $$;
 
--- 5) Premium User membership: 5,000 from Silver Agent, 7,000 from Individual Account.
+-- 5) Silver Agent membership: deducts from the wallet and grants Self Services access.
+create or replace function public.become_premium()
+returns void
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare
+  _uid uuid := auth.uid();
+  _bal integer;
+  _blk boolean;
+  _pr boolean;
+  _fee integer := coalesce(
+    (select price from public.service_prices where key = 'Silver membership'),
+    3000
+  );
+begin
+  if _uid is null then raise exception 'Please sign in'; end if;
+
+  select balance, blocked, premium into _bal, _blk, _pr
+  from public.wallets
+  where user_id = _uid
+  for update;
+
+  if not found then raise exception 'Wallet unavailable'; end if;
+  if coalesce(_blk, false) then
+    raise exception 'Your account is blocked. Please contact AMB Tech.';
+  end if;
+  if coalesce(_pr, false) then raise exception 'You are already a Silver agent'; end if;
+  if coalesce(_bal, 0) < _fee then
+    raise exception 'Insufficient wallet balance. Please fund your wallet.';
+  end if;
+
+  update public.wallets
+  set balance = balance - _fee,
+      premium = true
+  where user_id = _uid;
+
+  insert into public.transactions (user_id, user_email, service, description, amount)
+  values (
+    _uid,
+    auth.jwt()->>'email',
+    'Silver',
+    'Silver agent membership upgrade',
+    -_fee
+  );
+end;
+$$;
+
+-- 6) Premium User membership: 5,000 from Silver Agent, 7,000 from Individual Account.
 create or replace function public.become_premium_user()
 returns void
 language plpgsql
@@ -228,6 +277,9 @@ grant execute on function public.request_wallet_deposit(integer, text, text) to 
 revoke all on function public.review_wallet_deposit(uuid, boolean) from public, anon;
 grant execute on function public.review_wallet_deposit(uuid, boolean) to authenticated;
 
+revoke all on function public.become_premium() from public, anon;
+grant execute on function public.become_premium() to authenticated;
+
 revoke all on function public.become_premium_user() from public, anon;
 grant execute on function public.become_premium_user() to authenticated;
 
@@ -235,5 +287,7 @@ comment on function public.request_wallet_deposit(integer, text, text)
   is 'Creates a pending wallet deposit request for staff confirmation. Does not credit the wallet.';
 comment on function public.review_wallet_deposit(uuid, boolean)
   is 'Admin/super_admin approval or rejection of a wallet deposit request. Approval credits the wallet.';
+comment on function public.become_premium()
+  is 'Deducts the Silver membership fee from the wallet and grants Silver Agent access to Self Services.';
 comment on function public.become_premium_user()
   is 'Charges 5,000 for Silver Agent upgrade or 7,000 for Individual Account switch, then marks Premium User.';

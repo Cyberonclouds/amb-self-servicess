@@ -92,7 +92,7 @@ function Index() {
           <div className="flex flex-wrap items-center justify-between gap-2"><div className="flex flex-wrap items-center gap-2"><Button asChild variant="ghost" size="sm"><Link to="/profile"><User />My profile{premiumUser ? <PremiumBadge /> : premium && <SilverBadge />}</Link></Button><Button asChild variant="outline" size="sm"><Link to="/wallet"><Wallet className="h-4 w-4" />Deposit wallet</Link></Button></div><PullRefresh /></div>
           <div className="relative flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold tracking-[0.3em] text-muted-foreground">THURSDAY, 26 NOVEMBER 2026</p>
+              <p className="text-xs font-semibold tracking-[0.3em] text-muted-foreground">{new Date(now).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).toUpperCase()}</p>
               <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold">Welcome back <Sparkles className="h-6 w-6" /></h1>
               <p className="mt-2 text-sm text-muted-foreground">Manage your digital services, track work and stay in control.</p>
             </div>

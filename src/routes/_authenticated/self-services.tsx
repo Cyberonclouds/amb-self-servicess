@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink, ShieldCheck, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrices } from "@/lib/prices";
 import { CAC_TYPES, SELF_SERVICES, SESSION_FEE as DEFAULT_FEE, countdown, type Access } from "@/lib/amb";
-import { EXTENDED_TOKEN_CAC_TYPES, tokenPolicyFor } from "@/lib/self-services";
+import { EXTENDED_TOKEN_CAC_TYPES, EXTENDED_TOKEN_DAYS, EXTENDED_TOKEN_USES, tokenPolicyFor } from "@/lib/self-services";
 import { AuthenticatorCode } from "@/components/authenticator-code";
 import { CopyButton } from "@/components/copy-button";
 import { PremiumUpgradeCard, UpgradeCard, usePremium, usePremiumUser } from "@/components/community";
@@ -115,7 +115,7 @@ function SelfServices() {
               <h2 className="text-lg font-bold">What would you like to do?</h2>
               <p className="mt-1 text-xs text-muted-foreground">Start a new work (₦{SESSION_FEE}) or continue a previous work with your token from your dashboard.</p>
               <p className="mt-2 text-[11px] text-muted-foreground">
-                Tokens last 4 days with 3 uses. CAC {EXTENDED_TOKEN_CAC_TYPES.join(", ")} tokens last 8 days with 8 uses.
+                Tokens last 4 days with 3 uses. CAC {EXTENDED_TOKEN_CAC_TYPES.join(", ")} tokens last {EXTENDED_TOKEN_DAYS} days with {EXTENDED_TOKEN_USES} uses.
               </p>
               <div className="mt-5 grid gap-3">
                 <button className={btn} onClick={() => setMode("new")}>New work</button>

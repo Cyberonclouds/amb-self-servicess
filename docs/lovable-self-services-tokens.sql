@@ -1,5 +1,5 @@
 -- Apply through Lovable Cloud (Project rules: do not edit drizzle/ or supabase/migrations/).
--- Gives CAC Limited Liability, NGO and PLC tokens an 8-day expiry with 8 uses.
+-- Gives CAC Limited Liability, NGO and PLC tokens a 10-day expiry with 8 uses.
 -- Other Self Services tokens keep the existing 4-day expiry with 3 uses.
 -- Also accepts every CAC type shown on the Self Services page.
 -- Premium Users (wallets.premium_user) also get Self Services access; apply
@@ -75,7 +75,7 @@ begin
   end if;
 
   if _service = 'CAC' and _type in ('Limited Liability', 'NGO', 'PLC') then
-    _days := 8;
+    _days := 10;
     _uses := 8;
   end if;
 
@@ -118,4 +118,4 @@ revoke execute on function public.create_work(text, text, text) from public, ano
 grant execute on function public.create_work(text, text, text) to authenticated;
 
 comment on function public.create_work(text, text, text)
-  is 'Charges the configured Self Services fee and creates work tokens. CAC Limited Liability, NGO and PLC tokens last 8 days with 8 uses; other tokens last 4 days with 3 uses.';
+  is 'Charges the configured Self Services fee and creates work tokens. CAC Limited Liability, NGO and PLC tokens last 10 days with 8 uses; other tokens last 4 days with 3 uses.';

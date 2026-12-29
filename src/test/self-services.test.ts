@@ -30,9 +30,9 @@ describe("Self Services corrections", () => {
     expect(isValidAuthenticatorKey("123456")).toBe(false);
     expect(isValidAuthenticatorKey("invalid-key-0189!")).toBe(false);
   });
-  it("gives Limited Liability, NGO and PLC tokens 8 days and 8 uses", () => {
+  it("gives Limited Liability, NGO and PLC tokens 10 days and 8 uses", () => {
     for (const type of ["Limited Liability", "NGO", "PLC"]) {
-      expect(tokenPolicyFor("CAC", type)).toEqual({ days: 8, uses: 8 });
+      expect(tokenPolicyFor("CAC", type)).toEqual({ days: 10, uses: 8 });
     }
   });
   it("keeps default tokens at 4 days and 3 uses", () => {

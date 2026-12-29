@@ -1,7 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isAdmin, naira } from "@/lib/amb";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ function PortalForm({ p }: { p: Portal }) {
   const qc = useQueryClient();
   const [f, setF] = useState(p);
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => setF(p), [p]);
   const save = async () => {
     setMsg("");
@@ -38,18 +39,42 @@ function PortalForm({ p }: { p: Portal }) {
       setMsg("Enter a valid authenticator secret key, not a six-digit code.");
       return;
     }
+    setBusy(true);
     const { error } = await supabase.from("portals").update({ url: f.url, otp_code: normalizeAuthenticatorKey(f.otp_code), username: f.username, password: f.password, updated_at: new Date().toISOString() }).eq("service", p.service);
+    setBusy(false);
     setMsg(error ? error.message : "Saved");
     qc.invalidateQueries({ queryKey: ["portals"] });
+    qc.invalidateQueries({ queryKey: ["portal-services"] });
+  };
+  const remove = async () => {
+    if (
+      !confirm(
+        `Remove ${p.service} from Self Services? Customers will no longer be able to start new ${p.service} work.`,
+      )
+    )
+      return;
+    setBusy(true);
+    setMsg("");
+    const { error } = await supabase.from("portals").delete().eq("service", p.service);
+    setBusy(false);
+    if (error) return setMsg(error.message);
+    qc.invalidateQueries({ queryKey: ["portals"] });
+    qc.invalidateQueries({ queryKey: ["portal-services"] });
   };
   const row = (k: keyof Omit<Portal, "service">, label: string) => (
     <label className="block text-xs font-semibold">{label}<input type={k === "otp_code" || k === "password" ? "password" : "text"} autoComplete="off" spellCheck={false} className={`${input} mt-1`} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>
   );
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card p-5">
-      <p className="font-semibold">{p.service}</p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-semibold">{p.service}</p>
+        <Button variant="destructive" size="sm" disabled={busy} onClick={remove}>
+          <Trash2 />
+          Remove
+        </Button>
+      </div>
       {row("url", "Website link")}{row("otp_code", "Authenticator secret key")}{row("username", "Username")}{row("password", "Password")}
-      <Button onClick={save}>Save {p.service}</Button>
+      <Button disabled={busy} onClick={save}>Save {p.service}</Button>
       {msg && <p className="text-xs text-muted-foreground">{msg}</p>}
     </div>
   );
@@ -66,6 +91,7 @@ function NewPortalForm({ onDone }: { onDone: () => void }) {
     const { error } = await supabase.from("portals").insert({ service: f.service.trim(), url: f.url.trim(), otp_code: normalizeAuthenticatorKey(f.otp_code), username: f.username, password: f.password });
     if (error) return setMsg(error.code === "23505" ? "A website with this name already exists." : error.message);
     qc.invalidateQueries({ queryKey: ["portals"] });
+    qc.invalidateQueries({ queryKey: ["portal-services"] });
     onDone();
   };
   const row = (k: keyof Portal, label: string) => (

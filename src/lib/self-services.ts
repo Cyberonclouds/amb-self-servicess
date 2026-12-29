@@ -10,7 +10,7 @@ export const CAC_TYPES = [
 ];
 export const DEFAULT_TOKEN_DAYS = 4;
 export const DEFAULT_TOKEN_USES = 3;
-export const EXTENDED_TOKEN_DAYS = 8;
+export const EXTENDED_TOKEN_DAYS = 10;
 export const EXTENDED_TOKEN_USES = 8;
 export const EXTENDED_TOKEN_CAC_TYPES = ["Limited Liability", "NGO", "PLC"] as const;
 
