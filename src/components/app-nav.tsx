@@ -2,13 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ComponentType } from "react";
 import {
   Award, BookOpen, Box, Building2, ChevronDown, Clock, FileText, GraduationCap, HelpCircle,
-  LayoutGrid, Lock, LogOut, Menu, Newspaper, Settings, ShieldCheck, Smartphone,
+  LayoutGrid, Lock, LogOut, Menu, Newspaper, Printer, Settings, ShieldCheck, Smartphone,
   Tv, User, Wallet, Wifi, X, Zap,
 } from "lucide-react";
 import logo from "@/assets/amb-logo.png.asset.json";
 
 type Icon = ComponentType<{ className?: string }>;
-type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb" | "/newspaper-services" | "/result-checker" | "/jamb-services" | "/academy";
+type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb" | "/newspaper-services" | "/result-checker" | "/jamb-services" | "/academy" | "/wallet" | "/epin";
 
 export type NavItem = { label: string; icon: Icon; to?: RoutePath; desc?: string };
 export type NavGroup = { label: string; icon: Icon; items: NavItem[] };
@@ -19,8 +19,9 @@ const isGroup = (e: NavEntry): e is NavGroup => "items" in e;
 /** Every service in the platform. Groups open as dropdowns in the menu. */
 export const NAV: NavEntry[] = [
   { label: "Overview", icon: LayoutGrid, to: "/" },
-  { label: "My Wallet", icon: Wallet, desc: "Balance and top up" },
+  { label: "My Wallet", icon: Wallet, to: "/wallet", desc: "Balance and deposit wallet" },
   { label: "Self Services", icon: Box, to: "/self-services", desc: "Authenticator & work portal" },
+  { label: "E-pin Print", icon: Printer, to: "/epin", desc: "MTN · Airtel · GLO · T2 (Premium)" },
   {
     label: "Identity Services", icon: ShieldCheck,
     items: [

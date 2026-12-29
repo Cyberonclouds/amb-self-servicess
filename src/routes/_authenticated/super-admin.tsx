@@ -4,11 +4,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isSuperAdmin, naira } from "@/lib/amb";
+import { tokenPolicyFor } from "@/lib/self-services";
 import { DashboardNews } from "@/components/dashboard-news";
 import { StaffCommunity } from "@/components/community";
 import { AcademyManager } from "@/components/academy-manager";
 import { PriceControl } from "@/components/price-control";
 import { ServiceRequestsManager } from "@/components/service-requests-manager";
+import { WalletDepositManager } from "@/components/wallet-deposits";
 
 export const Route = createFileRoute("/_authenticated/super-admin")({
   beforeLoad: async ({ context }) => { if (!(await isSuperAdmin(context.user.id))) throw redirect({ to: "/" }); },
@@ -65,6 +67,7 @@ function SuperAdmin() {
       <main className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
         <DashboardNews manage />
         <StaffCommunity />
+        <WalletDepositManager />
         <PriceControl />
         <ServiceRequestsManager />
         <AcademyManager />
@@ -92,7 +95,7 @@ function SuperAdmin() {
         <section className="rounded-xl border border-border bg-card p-5"><h2 className="text-lg font-semibold">All tokens</h2>
           <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-xs">
             <thead className="text-muted-foreground"><tr><th className="py-2">Token</th><th>User</th><th>Service</th><th>Name</th><th>Expires</th><th className="text-right">Uses left</th></tr></thead>
-            <tbody>{d?.works.map((k) => <tr key={k.id} className="border-t border-border"><td className="py-2 pr-3 font-mono font-semibold">{k.token}</td><td className="pr-3">{email(k.user_id)}</td><td className="pr-3">{k.service}{k.type ? ` (${k.type})` : ""}</td><td className="pr-3">{k.name}</td><td className="pr-3">{new Date(k.expires_at).toLocaleString()}</td><td className="text-right">{k.uses_left}/3</td></tr>)}</tbody>
+            <tbody>{d?.works.map((k) => <tr key={k.id} className="border-t border-border"><td className="py-2 pr-3 font-mono font-semibold">{k.token}</td><td className="pr-3">{email(k.user_id)}</td><td className="pr-3">{k.service}{k.type ? ` (${k.type})` : ""}</td><td className="pr-3">{k.name}</td><td className="pr-3">{new Date(k.expires_at).toLocaleString()}</td><td className="text-right">{k.uses_left}/{tokenPolicyFor(k.service, k.type).uses}</td></tr>)}</tbody>
           </table></div>
         </section>
       </main>

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { AUTHENTICATOR_PERIOD, CAC_TYPES, isValidAuthenticatorKey } from "@/lib/self-services";
+import {
+  AUTHENTICATOR_PERIOD,
+  CAC_TYPES,
+  isValidAuthenticatorKey,
+  tokenPolicyFor,
+} from "@/lib/self-services";
 import { generateAuthenticatorCode } from "@/lib/totp.server";
 
 // Public RFC 6238 SHA-1 test key, not a portal credential.
@@ -24,5 +29,14 @@ describe("Self Services corrections", () => {
   it("rejects static codes and invalid Base32 keys", () => {
     expect(isValidAuthenticatorKey("123456")).toBe(false);
     expect(isValidAuthenticatorKey("invalid-key-0189!")).toBe(false);
+  });
+  it("gives Limited Liability, NGO and PLC tokens 8 days and 8 uses", () => {
+    for (const type of ["Limited Liability", "NGO", "PLC"]) {
+      expect(tokenPolicyFor("CAC", type)).toEqual({ days: 8, uses: 8 });
+    }
+  });
+  it("keeps default tokens at 4 days and 3 uses", () => {
+    expect(tokenPolicyFor("CAC", "Business Name")).toEqual({ days: 4, uses: 3 });
+    expect(tokenPolicyFor("Court Affidavit", "")).toEqual({ days: 4, uses: 3 });
   });
 });

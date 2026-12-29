@@ -172,3 +172,34 @@
 }
 
 @layer base { body { font-family: var(--font-sans); } }
+
+@keyframes silver-reflection {
+  0% { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+
+/* Sharp metallic reflection used for Silver Agent badges and accents. */
+.silver-shine {
+  background-image: linear-gradient(
+    115deg,
+    oklch(0.72 0.012 260) 0%,
+    oklch(0.98 0.004 260) 22%,
+    oklch(0.6 0.018 260) 45%,
+    oklch(1 0 0) 62%,
+    oklch(0.76 0.012 260) 80%,
+    oklch(0.94 0.004 260) 100%
+  );
+  background-size: 220% 100%;
+  animation: silver-reflection 3.2s linear infinite;
+  border-color: oklch(0.9 0.006 260 / 75%);
+  color: oklch(0.18 0.02 260);
+  box-shadow:
+    inset 0 1px 0 oklch(1 0 0 / 80%),
+    inset 0 -1px 0 oklch(0.35 0.02 260 / 30%),
+    0 1px 8px oklch(0.4 0.02 260 / 28%);
+  text-shadow: 0 1px 0 oklch(1 0 0 / 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silver-shine { animation: none; background-position: 50% 50%; }
+}

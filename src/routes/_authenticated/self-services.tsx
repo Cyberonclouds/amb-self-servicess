@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ExternalLink, ShieldCheck, KeyRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePrices } from "@/lib/prices";
-import { CAC_TYPES, SELF_SERVICES, SESSION_FEE as DEFAULT_FEE, type Access } from "@/lib/amb";
+import { CAC_TYPES, SELF_SERVICES, SESSION_FEE as DEFAULT_FEE, countdown, type Access } from "@/lib/amb";
+import { EXTENDED_TOKEN_CAC_TYPES, tokenPolicyFor } from "@/lib/self-services";
 import { AuthenticatorCode } from "@/components/authenticator-code";
 import { CopyButton } from "@/components/copy-button";
-import { UpgradeCard, usePremium } from "@/components/community";
+import { PremiumUpgradeCard, UpgradeCard, usePremium, usePremiumUser } from "@/components/community";
 
 export const Route = createFileRoute("/_authenticated/self-services")({
   head: () => ({ meta: [
@@ -37,8 +38,9 @@ function Field({ label, value }: { label: string; value: string }) {
 function SelfServices() {
   const { user } = Route.useRouteContext();
   const premium = usePremium(user.id);
+  const premiumUser = usePremiumUser(user.id);
   const staff = useQuery({ queryKey: ["staff", user.id], queryFn: async () => ((await supabase.from("user_roles").select("role").eq("user_id", user.id)).data ?? []).some((r) => r.role === "admin" || r.role === "super_admin") });
-  const locked = !premium.isLoading && !staff.isLoading && !premium.data && !staff.data;
+  const locked = !premium.isLoading && !premiumUser.isLoading && !staff.isLoading && !premium.data && !premiumUser.data && !staff.data;
   const qc = useQueryClient();
   const price = usePrices();
   const SESSION_FEE = price("Self Services", DEFAULT_FEE);
@@ -50,6 +52,11 @@ function SelfServices() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [access, setAccess] = useState<Access | null>(null);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
   const services = useQuery({ queryKey: ["portal-services"], queryFn: async () => {
     const { data } = await supabase.rpc("list_portal_services");
     return data?.length ? data.map((r) => r.service) : [...SELF_SERVICES];
@@ -64,7 +71,9 @@ function SelfServices() {
   };
   const submitNew = async () => {
     setError("");
-    if (!confirm(staff.data ? "Admins have free access. Continue?" : `₦${SESSION_FEE} will be deducted from your wallet. Continue?`)) return;
+    const policy = tokenPolicyFor(service, type);
+    const charge = staff.data ? "Admins have free access." : `₦${SESSION_FEE} will be deducted from your wallet.`;
+    if (!confirm(`${charge} Your token will be valid for ${policy.days} days with ${policy.uses} uses. Continue?`)) return;
     setBusy(true);
     const { data, error } = await supabase.rpc("create_work", { _service: service, _type: service === "CAC" ? type : "", _name: name.trim() });
     finish(data as Access[] | null, error);
@@ -90,12 +99,24 @@ function SelfServices() {
           </div>
         </div>
 
-        {locked && <><p className="rounded-lg bg-muted px-3 py-2 text-sm">Self Services is for Silver agents. Upgrade below to get access.</p><UpgradeCard /></>}
-        {mode === "ask" && !locked && !premium.isLoading && (
+        {locked && (
+          <div className="space-y-3">
+            <p className="rounded-lg bg-muted px-3 py-2 text-sm">
+              Self Services is for Silver agents and Premium Users. Upgrade below to get access —
+              Premium Users also unlock E-pin Print.
+            </p>
+            <UpgradeCard />
+            <PremiumUpgradeCard silver={false} />
+          </div>
+        )}
+        {mode === "ask" && !locked && !premium.isLoading && !premiumUser.isLoading && (
           <div className="fixed inset-0 z-50 grid place-items-center bg-foreground/50 p-4">
             <div className="w-full max-w-sm rounded-2xl bg-card p-6">
               <h2 className="text-lg font-bold">What would you like to do?</h2>
               <p className="mt-1 text-xs text-muted-foreground">Start a new work (₦{SESSION_FEE}) or continue a previous work with your token from your dashboard.</p>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                Tokens last 4 days with 3 uses. CAC {EXTENDED_TOKEN_CAC_TYPES.join(", ")} tokens last 8 days with 8 uses.
+              </p>
               <div className="mt-5 grid gap-3">
                 <button className={btn} onClick={() => setMode("new")}>New work</button>
                 <button className="rounded-lg border border-border px-4 py-3 text-sm font-semibold" onClick={() => setMode("old")}>Previous work</button>
@@ -113,6 +134,12 @@ function SelfServices() {
             {service === "CAC" && <>
               <p className="text-sm font-semibold">Type of CAC</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{CAC_TYPES.map((t) => <button key={t} className={opt(type === t)} onClick={() => setType(t)}>{t}</button>)}</div>
+              {type && (
+                <p className="text-xs text-muted-foreground">
+                  Token validity: <b>{tokenPolicyFor(service, type).days} days</b> · Uses:{" "}
+                  <b>{tokenPolicyFor(service, type).uses}</b>
+                </p>
+              )}
             </>}
             {service && (service !== "CAC" || type) && <>
               <p className="text-sm font-semibold">{service === "CAC" ? "Company name (first registration name)" : service === "Court Affidavit" ? "Name of affidavit" : "Name of work"}</p>
@@ -139,6 +166,12 @@ function SelfServices() {
           <div className="space-y-3 rounded-xl border border-border bg-card p-5">
             <p className="text-xs text-muted-foreground">{access.service}{access.type ? ` · ${access.type}` : ""}</p>
             <p className="font-semibold">{access.name}</p>
+            <p className="text-xs text-muted-foreground">
+              Expires in: <b>{countdown(new Date(access.expires_at).getTime() - now)}</b> · Uses left:{" "}
+              <b>
+                {access.uses_left} of {tokenPolicyFor(access.service, access.type).uses}
+              </b>
+            </p>
             <Field label="Token code" value={access.token} />
             <AuthenticatorCode token={access.token} />
             <Field label="Username" value={access.username} />

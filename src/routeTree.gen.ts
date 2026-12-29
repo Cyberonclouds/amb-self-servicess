@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBvnServicesRouteImport } from './routes/_authenticated/bvn-services'
 import { Route as AuthenticatedCacRegistrationsRouteImport } from './routes/_authenticated/cac-registrations'
 import { Route as AuthenticatedDataAirtimeRouteImport } from './routes/_authenticated/data-airtime'
+import { Route as AuthenticatedEpinRouteImport } from './routes/_authenticated/epin'
 import { Route as AuthenticatedJambServicesRouteImport } from './routes/_authenticated/jamb-services'
 import { Route as AuthenticatedNewspaperServicesRouteImport } from './routes/_authenticated/newspaper-services'
 import { Route as AuthenticatedNinServicesRouteImport } from './routes/_authenticated/nin-services'
@@ -25,6 +26,7 @@ import { Route as AuthenticatedResultCheckerRouteImport } from './routes/_authen
 import { Route as AuthenticatedSelfServicesRouteImport } from './routes/_authenticated/self-services'
 import { Route as AuthenticatedSuperAdminRouteImport } from './routes/_authenticated/super-admin'
 import { Route as AuthenticatedTaxJtbRouteImport } from './routes/_authenticated/tax-jtb'
+import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -68,6 +70,11 @@ const AuthenticatedDataAirtimeRoute =
     path: '/data-airtime',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEpinRoute = AuthenticatedEpinRouteImport.update({
+  id: '/epin',
+  path: '/epin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedJambServicesRoute =
   AuthenticatedJambServicesRouteImport.update({
     id: '/jamb-services',
@@ -113,6 +120,11 @@ const AuthenticatedTaxJtbRoute = AuthenticatedTaxJtbRouteImport.update({
   path: '/tax-jtb',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -122,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
   '/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/data-airtime': typeof AuthenticatedDataAirtimeRoute
+  '/epin': typeof AuthenticatedEpinRoute
   '/jamb-services': typeof AuthenticatedJambServicesRoute
   '/newspaper-services': typeof AuthenticatedNewspaperServicesRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
@@ -130,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
   '/tax-jtb': typeof AuthenticatedTaxJtbRoute
+  '/wallet': typeof AuthenticatedWalletRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,6 +153,7 @@ export interface FileRoutesByTo {
   '/bvn-services': typeof AuthenticatedBvnServicesRoute
   '/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/data-airtime': typeof AuthenticatedDataAirtimeRoute
+  '/epin': typeof AuthenticatedEpinRoute
   '/jamb-services': typeof AuthenticatedJambServicesRoute
   '/newspaper-services': typeof AuthenticatedNewspaperServicesRoute
   '/nin-services': typeof AuthenticatedNinServicesRoute
@@ -147,6 +162,7 @@ export interface FileRoutesByTo {
   '/self-services': typeof AuthenticatedSelfServicesRoute
   '/super-admin': typeof AuthenticatedSuperAdminRoute
   '/tax-jtb': typeof AuthenticatedTaxJtbRoute
+  '/wallet': typeof AuthenticatedWalletRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,6 +174,7 @@ export interface FileRoutesById {
   '/_authenticated/bvn-services': typeof AuthenticatedBvnServicesRoute
   '/_authenticated/cac-registrations': typeof AuthenticatedCacRegistrationsRoute
   '/_authenticated/data-airtime': typeof AuthenticatedDataAirtimeRoute
+  '/_authenticated/epin': typeof AuthenticatedEpinRoute
   '/_authenticated/jamb-services': typeof AuthenticatedJambServicesRoute
   '/_authenticated/newspaper-services': typeof AuthenticatedNewspaperServicesRoute
   '/_authenticated/nin-services': typeof AuthenticatedNinServicesRoute
@@ -166,6 +183,7 @@ export interface FileRoutesById {
   '/_authenticated/self-services': typeof AuthenticatedSelfServicesRoute
   '/_authenticated/super-admin': typeof AuthenticatedSuperAdminRoute
   '/_authenticated/tax-jtb': typeof AuthenticatedTaxJtbRoute
+  '/_authenticated/wallet': typeof AuthenticatedWalletRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,6 +195,7 @@ export interface FileRouteTypes {
     | '/bvn-services'
     | '/cac-registrations'
     | '/data-airtime'
+    | '/epin'
     | '/jamb-services'
     | '/newspaper-services'
     | '/nin-services'
@@ -185,6 +204,7 @@ export interface FileRouteTypes {
     | '/self-services'
     | '/super-admin'
     | '/tax-jtb'
+    | '/wallet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -194,6 +214,7 @@ export interface FileRouteTypes {
     | '/bvn-services'
     | '/cac-registrations'
     | '/data-airtime'
+    | '/epin'
     | '/jamb-services'
     | '/newspaper-services'
     | '/nin-services'
@@ -202,6 +223,7 @@ export interface FileRouteTypes {
     | '/self-services'
     | '/super-admin'
     | '/tax-jtb'
+    | '/wallet'
   id:
     | '__root__'
     | '/'
@@ -212,6 +234,7 @@ export interface FileRouteTypes {
     | '/_authenticated/bvn-services'
     | '/_authenticated/cac-registrations'
     | '/_authenticated/data-airtime'
+    | '/_authenticated/epin'
     | '/_authenticated/jamb-services'
     | '/_authenticated/newspaper-services'
     | '/_authenticated/nin-services'
@@ -220,6 +243,7 @@ export interface FileRouteTypes {
     | '/_authenticated/self-services'
     | '/_authenticated/super-admin'
     | '/_authenticated/tax-jtb'
+    | '/_authenticated/wallet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -286,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDataAirtimeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/epin': {
+      id: '/_authenticated/epin'
+      path: '/epin'
+      fullPath: '/epin'
+      preLoaderRoute: typeof AuthenticatedEpinRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/jamb-services': {
       id: '/_authenticated/jamb-services'
       path: '/jamb-services'
@@ -342,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTaxJtbRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/wallet': {
+      id: '/_authenticated/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AuthenticatedWalletRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -351,6 +389,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBvnServicesRoute: typeof AuthenticatedBvnServicesRoute
   AuthenticatedCacRegistrationsRoute: typeof AuthenticatedCacRegistrationsRoute
   AuthenticatedDataAirtimeRoute: typeof AuthenticatedDataAirtimeRoute
+  AuthenticatedEpinRoute: typeof AuthenticatedEpinRoute
   AuthenticatedJambServicesRoute: typeof AuthenticatedJambServicesRoute
   AuthenticatedNewspaperServicesRoute: typeof AuthenticatedNewspaperServicesRoute
   AuthenticatedNinServicesRoute: typeof AuthenticatedNinServicesRoute
@@ -359,6 +398,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSelfServicesRoute: typeof AuthenticatedSelfServicesRoute
   AuthenticatedSuperAdminRoute: typeof AuthenticatedSuperAdminRoute
   AuthenticatedTaxJtbRoute: typeof AuthenticatedTaxJtbRoute
+  AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -367,6 +407,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBvnServicesRoute: AuthenticatedBvnServicesRoute,
   AuthenticatedCacRegistrationsRoute: AuthenticatedCacRegistrationsRoute,
   AuthenticatedDataAirtimeRoute: AuthenticatedDataAirtimeRoute,
+  AuthenticatedEpinRoute: AuthenticatedEpinRoute,
   AuthenticatedJambServicesRoute: AuthenticatedJambServicesRoute,
   AuthenticatedNewspaperServicesRoute: AuthenticatedNewspaperServicesRoute,
   AuthenticatedNinServicesRoute: AuthenticatedNinServicesRoute,
@@ -375,6 +416,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSelfServicesRoute: AuthenticatedSelfServicesRoute,
   AuthenticatedSuperAdminRoute: AuthenticatedSuperAdminRoute,
   AuthenticatedTaxJtbRoute: AuthenticatedTaxJtbRoute,
+  AuthenticatedWalletRoute: AuthenticatedWalletRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
