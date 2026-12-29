@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BVN_MODIFICATION_OPTIONS } from "./bvn";
 import { NIN_MODIFICATIONS } from "./nin";
 // Browser-safe catalogue of manually processed request forms. Fees are enforced again in submit_service_request.
 export const NIGERIAN_STATES = [
@@ -61,6 +62,7 @@ export type FieldSpec = {
   kind: FieldKind;
   options?: readonly string[];
   optional?: boolean;
+  showWhen?: { field: string; equals: readonly string[] };
 };
 export type FormPricing = {
   field: string;
@@ -122,6 +124,75 @@ const NIN_MODIFICATION_PRICES: FormPricing = {
     NIN_MODIFICATIONS.map((m) => [m.name, { priceKey: `NIN Mod:${m.name}`, fee: m.fee }]),
   ),
 };
+const BVN_MODIFICATION_PRICES: FormPricing = {
+  field: "modification_type",
+  options: Object.fromEntries(
+    BVN_MODIFICATION_OPTIONS.map((m) => [m.name, { priceKey: `BVN Mod:${m.name}`, fee: m.fee }]),
+  ),
+};
+
+const NAME_MODIFICATION_TYPES = ["Change of Name", "Correction of Name", "Name Arrangement"] as const;
+const nameFields = (prefix: "old" | "new", label: string): FieldSpec[] => {
+  const showWhen = { field: "modification_type", equals: NAME_MODIFICATION_TYPES };
+  return [
+    f(`${prefix}_surname`, `${label} Surname`, "text", { showWhen }),
+    f(`${prefix}_first_name`, `${label} First Name`, "text", { showWhen }),
+    o(`${prefix}_middle_name`, `${label} Middle / Other Name`, "text", { showWhen }),
+  ];
+};
+const MODIFICATION_SECTIONS = (idLabel: string): ServiceForm["sections"] => [
+  {
+    title: `${idLabel} Details`,
+    fields: [
+      f(idLabel === "NIN" ? "nin" : "bvn", `${idLabel} Number`, "digits11"),
+      select(
+        "modification_type",
+        "Modification Type",
+        idLabel === "NIN"
+          ? NIN_MODIFICATIONS.map((m) => m.name)
+          : BVN_MODIFICATION_OPTIONS.map((m) => m.name),
+      ),
+    ],
+  },
+  {
+    title: "Old Name",
+    fields: nameFields("old", "Old"),
+  },
+  {
+    title: "New Name",
+    fields: nameFields("new", "New"),
+  },
+  {
+    title: "New Phone Number",
+    fields: [
+      f("new_phone", "New Phone Number", "phone", {
+        showWhen: { field: "modification_type", equals: ["Change of Phone Number"] },
+      }),
+    ],
+  },
+  {
+    title: "Date of Birth",
+    fields: [
+      f("old_dob", "Old Date of Birth", "dob", {
+        showWhen: { field: "modification_type", equals: ["Change Date Of Birth"] },
+      }),
+      f("new_dob", "New Date of Birth", "dob", {
+        showWhen: { field: "modification_type", equals: ["Change Date Of Birth"] },
+      }),
+    ],
+  },
+];
+const APPLICANT_DETAILS_SECTION: ServiceForm["sections"][number] = {
+  title: "Applicant Details",
+  fields: [
+    f("full_name", "Full Name"),
+    f("phone", "Phone No.", "phone"),
+    f("email", "Email", "email"),
+    f("state", "State", "state"),
+    f("lga", "LGA"),
+    f("address", "Residential Address", "textarea"),
+  ],
+};
 
 const NEWSPAPER_OPTIONS = [
   "The Guardian",
@@ -162,6 +233,7 @@ const resultCheckerForm = (
         f("email", "Email", "email"),
         f("state", "State", "state"),
         f("lga", "LGA"),
+        o("supporting_document", "Supporting Document / Valid ID (if available)", "file"),
         o("notes", "Additional Notes", "textarea"),
       ],
     },
@@ -248,17 +320,27 @@ export const SERVICE_FORMS = {
           f("bvn", "BVN", "digits11"),
           f("dob", "Date of Birth", "dob"),
           f("first_name", "First Name"),
+          o("middle_name", "Middle Name"),
           f("last_name", "Last Name"),
           f("phone", "Phone No.", "phone"),
           f("email", "Email", "email"),
           f("gender", "Gender", "gender"),
+          optionalSelect("marital_status", "Marital Status", [
+            "Single",
+            "Married",
+            "Divorced",
+            "Widowed",
+          ]),
           f("state", "State", "state"),
           f("lga", "LGA"),
           f("birth_place", "Birth Place"),
+          o("town", "Town / Village"),
+          o("occupation", "Occupation"),
           f("state_resident", "State of Residence", "state"),
           f("lga_resident", "LGA of Residence"),
           f("address", "Address", "textarea"),
           o("passport", "Passport Photograph", "file"),
+          o("id_document", "Valid ID / NIN Slip", "file"),
         ],
       },
     ],
@@ -289,6 +371,8 @@ export const SERVICE_FORMS = {
           f("lga_resident", "LGA of Residence"),
           f("company_address", "Company Address", "textarea"),
           f("contact_person", "Contact Person"),
+          o("contact_phone", "Contact Person Phone No.", "phone"),
+          o("designation", "Contact Person Designation"),
           f("cac_file", "CAC File", "file"),
           f("email", "Email", "email"),
         ],
@@ -311,13 +395,14 @@ export const SERVICE_FORMS = {
           f("bank_name", "Bank Name"),
           f("account_name", "Account Name"),
           f("first_name", "First Name"),
+          o("middle_name", "Middle / Other Name"),
           f("last_name", "Last Name"),
           f("nin", "NIN", "digits11"),
           f("dob", "Date of Birth", "dob"),
           f("email", "Email", "email"),
-          f("alt_email", "Alternative Email", "email"),
+          o("alt_email", "Alternative Email", "email"),
           f("phone", "Phone No.", "phone"),
-          f("alt_phone", "Alternative Phone No.", "phone"),
+          o("alt_phone", "Alternative Phone No.", "phone"),
           f("address", "Residential Address"),
           f("state", "State of Residence", "state"),
           f("lga", "LGA"),
@@ -330,34 +415,11 @@ export const SERVICE_FORMS = {
     title: "NIN Modification",
     fee: 7000,
     intro:
-      "If you are submitting a name or other modification, please type all the names — first name, last name and middle name — accordingly. Select the modification type to see the applicable fee.",
+      "Select the modification type and fill the corresponding details. For name changes, correction or rearrangement, provide the old and new surname, first name and middle/other name. Select the modification type to see the applicable fee.",
     pricing: NIN_MODIFICATION_PRICES,
     sections: [
-      {
-        title: "NIN Details",
-        fields: [
-          f("nin", "NIN Number", "digits11"),
-          select(
-            "modification_type",
-            "Modification Type",
-            NIN_MODIFICATIONS.map((m) => m.name),
-          ),
-          f("current_details", "Current Information (as on NIN)", "textarea"),
-          f("new_details", "Corrected / New Information", "textarea"),
-          f("reason", "Reason for Modification", "textarea"),
-        ],
-      },
-      {
-        title: "Applicant Details",
-        fields: [
-          f("full_name", "Full Name"),
-          f("phone", "Phone No.", "phone"),
-          f("email", "Email", "email"),
-          f("state", "State", "state"),
-          f("lga", "LGA"),
-          f("address", "Residential Address", "textarea"),
-        ],
-      },
+      ...MODIFICATION_SECTIONS("NIN"),
+      APPLICANT_DETAILS_SECTION,
       {
         title: "Supporting Documents",
         fields: [
@@ -374,6 +436,33 @@ export const SERVICE_FORMS = {
     ],
     attestation:
       "I confirm that all the information and documents supplied for this NIN modification are true, valid and accurate.",
+  },
+  "BVN Modification": {
+    service: "BVN Modification",
+    title: "BVN Modification",
+    fee: 7000,
+    intro:
+      "Enter a valid BVN number, choose the modification type and fill the corresponding details. For name changes, correction or rearrangement, provide the old and new surname, first name and middle/other name.",
+    pricing: BVN_MODIFICATION_PRICES,
+    sections: [
+      ...MODIFICATION_SECTIONS("BVN"),
+      APPLICANT_DETAILS_SECTION,
+      {
+        title: "Supporting Documents",
+        fields: [
+          f("bvn_slip", "BVN Slip / Bank Verification", "file"),
+          f("passport", "Passport Photograph", "file"),
+          f("affidavit", "Affidavit / Supporting Evidence", "file"),
+          o(
+            "supporting_document",
+            "Birth Certificate / Marriage Certificate (if applicable)",
+            "file",
+          ),
+        ],
+      },
+    ],
+    attestation:
+      "I confirm that all the information and documents supplied for this BVN modification are true, valid and accurate.",
   },
   "Newspaper Change of Name": {
     service: "Newspaper Change of Name",
@@ -777,6 +866,15 @@ export function fieldError(spec: FieldSpec, value: unknown): string | null {
   if (spec.kind === "select" && !(spec.options ?? []).includes(v)) return `Select ${spec.label}`;
   return null;
 }
+export function isFieldVisible(
+  spec: FieldSpec,
+  values: Record<string, unknown>,
+): boolean {
+  if (!spec.showWhen) return true;
+  const raw = values[spec.showWhen.field];
+  const value = typeof raw === "string" ? raw.trim() : "";
+  return spec.showWhen.equals.includes(value);
+}
 export function validateRequest(
   form: ServiceForm,
   values: Record<string, unknown>,
@@ -785,6 +883,7 @@ export function validateRequest(
 ): string | null {
   for (const s of form.sections)
     for (const spec of s.fields) {
+      if (!isFieldVisible(spec, values)) continue;
       const e = fieldError(spec, values[spec.name]);
       if (e) return e;
     }
@@ -856,6 +955,7 @@ export const requestSchema = z
       ctx.addIssue({ code: "custom", message: "Unexpected form field supplied" });
     for (const section of form.sections)
       for (const spec of section.fields) {
+        if (!isFieldVisible(spec, data.values)) continue;
         const error = validate(spec, data.values[spec.name]);
         if (error) ctx.addIssue({ code: "custom", message: error });
       }
@@ -877,3 +977,14 @@ export const requestSchema = z
     if (form.attestation && !data.attested)
       ctx.addIssue({ code: "custom", message: "Confirm the attestation" });
   });
+
+export function requestStatusLabel(status: string): string {
+  if (status === "Processing") return "Under Review";
+  if (status === "Pending" || status === "Completed" || status === "Rejected") return status;
+  return status;
+}
+export function rejectionReason(details: unknown): string {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return "";
+  const value = (details as Record<string, unknown>)["rejection_reason"];
+  return typeof value === "string" ? value.trim() : "";
+}

@@ -94,15 +94,28 @@ begin
 
   if _service = 'NIN Modification' then
     _mod := _values->>'modification_type';
-    if _mod is null or _mod not in ('Change of Name', 'Change of Address', 'Change of Phone', 'Change Date Of Birth', 'Change of Gender') then
+    if _mod is null or _mod not in ('Change of Name', 'Correction of Name', 'Name Arrangement', 'Change of Phone Number', 'Change Date Of Birth') then
       raise exception 'Invalid NIN modification type';
     end if;
     _fee := coalesce(
       (select price from public.service_prices where key = 'NIN Mod:' || _mod),
       case _mod
         when 'Change Date Of Birth' then 45000
-        when 'Change of Gender' then 30000
         else 7000
+      end
+    );
+  elsif _service = 'BVN Modification' then
+    _mod := _values->>'modification_type';
+    if _mod is null or _mod not in ('Change of Name', 'Correction of Name', 'Name Arrangement', 'Change of Phone Number', 'Change Date Of Birth') then
+      raise exception 'Invalid BVN modification type';
+    end if;
+    _fee := coalesce(
+      (select price from public.service_prices where key = 'BVN Mod:' || _mod),
+      case _mod
+        when 'Change Date Of Birth' then 6000
+        when 'Change of Phone Number' then 7000
+        when 'Correction of Name' then 7000
+        else 8000
       end
     );
   else
@@ -154,6 +167,8 @@ begin
 end;
 $$;
 
+grant select, update on public.service_requests to authenticated;
+grant all on public.service_requests to service_role;
 revoke all on function public.submit_service_request(text, jsonb) from public, anon;
 grant execute on function public.submit_service_request(text, jsonb) to authenticated;
 comment on function public.submit_service_request(text, jsonb)

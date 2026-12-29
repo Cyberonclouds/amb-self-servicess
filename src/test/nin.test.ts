@@ -3,7 +3,15 @@ import { NIN_MODIFICATIONS, NIN_VALIDATION_PURPOSES, NIN_VERIFY_BY_PHONE, NIN_IP
 
 describe("NIN fees", () => {
   it("date of birth change is 45000", () => { expect(NIN_MODIFICATIONS.find((m) => m.name === "Change Date Of Birth")?.fee).toBe(45000); });
-  it("gender change is 30000", () => { expect(NIN_MODIFICATIONS.find((m) => m.name === "Change of Gender")?.fee).toBe(30000); });
+  it("lists the NIN modification types", () => {
+    expect(NIN_MODIFICATIONS.map((m) => m.name)).toEqual([
+      "Change of Name",
+      "Correction of Name",
+      "Name Arrangement",
+      "Change of Phone Number",
+      "Change Date Of Birth",
+    ]);
+  });
   it("phone verification V1 is 160", () => { expect(NIN_VERIFY_BY_PHONE[0].fee).toBe(160); });
   it("IPE is 500 each and personalization 150", () => { expect(NIN_IPE_FEE).toBe(500); expect(NIN_PERSONALIZATION_FEE).toBe(150); });
   it("NIN mod validation is 1500 and no record 900", () => {

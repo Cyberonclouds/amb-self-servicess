@@ -19,3 +19,10 @@ export const BVN_MOD_CATEGORIES = {
   ],
 } as const;
 export type BvnModType = keyof typeof BVN_MOD_CATEGORIES;
+export const BVN_MODIFICATION_OPTIONS = [
+  { name: "Change of Name", fee: 8000 },
+  { name: "Correction of Name", fee: 7000 },
+  { name: "Name Arrangement", fee: 8000 },
+  { name: "Change of Phone Number", fee: 7000 },
+  { name: "Change Date Of Birth", fee: 6000 },
+] as const;

@@ -91,7 +91,7 @@ function Verification() {
 
 function Modification() {
   return <Panel title="NIN Modification" icon={<IdCard className="h-4 w-4" />}>
-    <Note><p className="font-semibold text-foreground">Instruction</p>If you are submitting a name or other modification, please type all the names — first name, last name and middle name — accordingly. Thanks.</Note>
+    <Note><p className="font-semibold text-foreground">Instruction</p>Select the modification type and the matching fields will appear below. For name changes, correction or rearrangement, fill the old and new surname, first name and middle/other name. For date of birth changes, use the calendar date picker for the old and new dates.</Note>
     <ServiceRequestForm service="NIN Modification" />
   </Panel>;
 }

@@ -13,8 +13,11 @@ export const NIN_VERIFY_BY_PHONE = [
 ] as const;
 export const NIN_VERIFY_DEMOGRAPHIC_FEE = 150;
 export const NIN_MODIFICATIONS = [
-  { name: "Change of Name", fee: 7000 }, { name: "Change of Address", fee: 7000 }, { name: "Change of Phone", fee: 7000 },
-  { name: "Change Date Of Birth", fee: 45000 }, { name: "Change of Gender", fee: 30000 },
+  { name: "Change of Name", fee: 7000 },
+  { name: "Correction of Name", fee: 7000 },
+  { name: "Name Arrangement", fee: 7000 },
+  { name: "Change of Phone Number", fee: 7000 },
+  { name: "Change Date Of Birth", fee: 45000 },
 ] as const;
 export const NIN_IPE_FEE = 500;
 export const NIN_VALIDATION_PURPOSES = [

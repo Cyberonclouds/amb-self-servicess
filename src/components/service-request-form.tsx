@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,6 +9,7 @@ import {
   NIGERIAN_STATES,
   PROPRIETOR_FIELDS,
   SERVICE_FORMS,
+  isFieldVisible,
   validateRequest,
   type FieldSpec,
   type ServiceForm,
@@ -91,7 +92,14 @@ function RequestField({
       ) : (
         <input
           id={id}
-          type={spec.kind === "email" ? "email" : spec.kind === "date" ? "date" : "text"}
+          type={
+            spec.kind === "email"
+              ? "email"
+              : spec.kind === "date" || spec.kind === "dob"
+                ? "date"
+                : "text"
+          }
+          max={spec.kind === "dob" ? new Date().toISOString().slice(0, 10) : undefined}
           inputMode={
             ["phone", "digits11", "account", "year"].includes(spec.kind) ? "numeric" : "text"
           }
@@ -128,6 +136,12 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
   const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
   const [generation, setGeneration] = useState(0);
+  // Keep one idempotency key per unchanged form so retrying after a network
+  // error cannot charge the wallet twice; a successful submit starts a new key.
+  const requestKey = useRef(requestId());
+  const resetRequestKey = () => {
+    requestKey.current = requestId();
+  };
   const selectedPricing = form.pricing
     ? form.pricing.options[String(values[form.pricing.field] ?? "")]
     : undefined;
@@ -162,10 +176,12 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
       return;
     setBusy(true);
     const uploaded: string[] = [];
+    const attemptKey = requestKey.current;
     try {
       const serializedValues: Record<string, string> = {};
       for (const section of form.sections)
         for (const spec of section.fields) {
+          if (!isFieldVisible(spec, values)) continue;
           const value = values[spec.name];
           if (spec.kind === "file")
             serializedValues[spec.name] =
@@ -190,7 +206,7 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
         data: {
           service,
           consent: true,
-          requestKey: requestId(),
+          requestKey: attemptKey,
           values: serializedValues,
           proprietors: serializedProprietors,
           attested,
@@ -198,11 +214,12 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
       });
       if (!result.ok) throw new Error(result.message);
       setSuccess(
-        `Application submitted to AMB staff. Reference: ${result.id.slice(0, 8).toUpperCase()}${fee ? ` · ₦${fee.toLocaleString()} charged` : ""}`,
+        `Application submitted to AMB staff and is Pending. Reference: ${result.id.slice(0, 8).toUpperCase()}${fee ? ` · ₦${fee.toLocaleString()} charged` : ""}`,
       );
       setValues({});
       setProprietors(Array.from({ length: form.proprietors?.min ?? 0 }, () => ({})));
       setAttested(false);
+      resetRequestKey();
       setGeneration((g) => g + 1);
       qc.invalidateQueries();
     } catch (err) {
@@ -235,37 +252,42 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
           ? `When you submit, ₦${fee.toLocaleString()} will be deducted from your wallet and your application will be sent to the AMB admin dashboard.`
           : "Select the service option above to see the applicable fee."}
       </p>
-      {form.sections.map((section) => (
-        <section key={section.title} className="space-y-4">
-          <h3 className="border-b border-border pb-3 text-lg font-semibold">{section.title}</h3>
-          {form.proprietors && section === form.sections[0] && (
-            <label className="block text-xs font-semibold">
-              Classification
-              <input
-                readOnly
-                value={
-                  form.title === "Company" ? "Company Registration" : "Business Name Registration"
-                }
-                className="mt-2 h-11 w-full rounded-md border border-input bg-muted px-3 text-sm"
-              />
-            </label>
-          )}
-          <div className="grid gap-5 sm:grid-cols-2">
-            {section.fields.map((spec) => (
-              <RequestField
-                key={spec.name}
-                spec={spec}
-                prefix={service}
-                value={values[spec.name]}
-                onChange={(v) => {
-                  setValues({ ...values, [spec.name]: v });
-                  setSuccess("");
-                }}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      {form.sections.map((section) => {
+        const fields = section.fields.filter((spec) => isFieldVisible(spec, values));
+        if (!fields.length) return null;
+        return (
+          <section key={section.title} className="space-y-4">
+            <h3 className="border-b border-border pb-3 text-lg font-semibold">{section.title}</h3>
+            {form.proprietors && section === form.sections[0] && (
+              <label className="block text-xs font-semibold">
+                Classification
+                <input
+                  readOnly
+                  value={
+                    form.title === "Company" ? "Company Registration" : "Business Name Registration"
+                  }
+                  className="mt-2 h-11 w-full rounded-md border border-input bg-muted px-3 text-sm"
+                />
+              </label>
+            )}
+            <div className="grid gap-5 sm:grid-cols-2">
+              {fields.map((spec) => (
+                <RequestField
+                  key={spec.name}
+                  spec={spec}
+                  prefix={service}
+                  value={values[spec.name]}
+                  onChange={(v) => {
+                    setValues({ ...values, [spec.name]: v });
+                    resetRequestKey();
+                    setSuccess("");
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        );
+      })}
       {proprietors.map((p, index) => (
         <section key={index} className="space-y-4 border-t border-border pt-5">
           <div className="flex items-center justify-between">
@@ -276,7 +298,11 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
                 variant="ghost"
                 size="icon"
                 aria-label={`Remove proprietor ${index + 1}`}
-                onClick={() => setProprietors(proprietors.filter((_, i) => i !== index))}
+                onClick={() => {
+                  setProprietors(proprietors.filter((_, i) => i !== index));
+                  resetRequestKey();
+                  setSuccess("");
+                }}
               >
                 <Trash2 />
               </Button>
@@ -293,6 +319,7 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
                   setProprietors(
                     proprietors.map((old, i) => (i === index ? { ...old, [spec.name]: v } : old)),
                   );
+                  resetRequestKey();
                   setSuccess("");
                 }}
               />
@@ -305,7 +332,11 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
           type="button"
           variant="outline"
           disabled={proprietors.length >= 10}
-          onClick={() => setProprietors([...proprietors, {}])}
+          onClick={() => {
+            setProprietors([...proprietors, {}]);
+            resetRequestKey();
+            setSuccess("");
+          }}
         >
           <Plus />
           Add more proprietor
@@ -318,6 +349,7 @@ export function ServiceRequestForm({ service }: { service: ServiceName }) {
             checked={attested}
             onChange={(e) => {
               setAttested(e.target.checked);
+              resetRequestKey();
               setSuccess("");
             }}
             className="mt-1 h-4 w-4 shrink-0 accent-primary"

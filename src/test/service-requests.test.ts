@@ -6,6 +6,9 @@ import {
   RESULT_CHECKER_SERVICES,
   SERVICE_FORMS,
   TAX_JTB_SERVICES,
+  isFieldVisible,
+  rejectionReason,
+  requestStatusLabel,
   validateRequest,
   type ServiceName,
 } from "@/lib/service-requests";
@@ -15,6 +18,7 @@ describe("service request catalogue", () => {
     for (const service of [
       "CAC Company",
       "CAC Business Name",
+      "BVN Modification",
       "NIN Modification",
       "JTB Individual Certificate",
       "JTB TIN Certificate",
@@ -110,5 +114,107 @@ describe("service request catalogue", () => {
         true,
       ),
     ).toContain("Date of Birth");
+  });
+
+  it("uses optional middle name and alternative contact fields for BVN Android User", () => {
+    const values = {
+      agent_location: "Ikeja",
+      agent_bvn: "12345678901",
+      account_number: "0123456789",
+      bank_name: "First Bank",
+      account_name: "Ada Obi",
+      first_name: "Ada",
+      last_name: "Obi",
+      nin: "12345678901",
+      dob: "1995-01-01",
+      email: "ada@example.com",
+      phone: "08012345678",
+      address: "1 Main Street",
+      state: "Lagos",
+      lga: "Ikeja",
+    };
+    expect(validateRequest(SERVICE_FORMS["BVN Android User"], values, [], false)).toBeNull();
+    expect(
+      validateRequest(
+        SERVICE_FORMS["BVN Android User"],
+        { ...values, dob: "1995-01-01", middle_name: "Grace", alt_email: "alt@example.com", alt_phone: "08087654321" },
+        [],
+        false,
+      ),
+    ).toBeNull();
+  });
+
+  it("shows only the matching NIN Modification fields and validates dates of birth", () => {
+    const base = {
+      nin: "12345678901",
+      full_name: "Ada Obi",
+      phone: "08012345678",
+      email: "ada@example.com",
+      state: "Lagos",
+      lga: "Ikeja",
+      address: "1 Main Street",
+      nin_slip: new File(["x"], "nin.pdf", { type: "application/pdf" }),
+      passport: new File(["x"], "photo.jpg", { type: "image/jpeg" }),
+      affidavit: new File(["x"], "affidavit.pdf", { type: "application/pdf" }),
+    };
+    const form = SERVICE_FORMS["NIN Modification"];
+    const nameFields = form.sections.flatMap((s) => s.fields);
+    expect(
+      isFieldVisible(
+        nameFields.find((f) => f.name === "old_surname")!,
+        { modification_type: "Correction of Name" },
+      ),
+    ).toBe(true);
+    expect(
+      isFieldVisible(
+        nameFields.find((f) => f.name === "new_phone")!,
+        { modification_type: "Correction of Name" },
+      ),
+    ).toBe(false);
+    expect(
+      validateRequest(
+        form,
+        { ...base, modification_type: "Change of Phone Number", new_phone: "08087654321" },
+        [],
+        true,
+      ),
+    ).toBeNull();
+    expect(
+      validateRequest(
+        form,
+        {
+          ...base,
+          modification_type: "Change Date Of Birth",
+          old_dob: "1990-01-01",
+          new_dob: "1991-02-02",
+        },
+        [],
+        true,
+      ),
+    ).toBeNull();
+    expect(
+      validateRequest(
+        form,
+        {
+          ...base,
+          modification_type: "Change Date Of Birth",
+          old_dob: "1990-01-01",
+          new_dob: "2999-02-02",
+        },
+        [],
+        true,
+      ),
+    ).toContain("New Date of Birth");
+  });
+
+  it("maps statuses for users and reads rejection reasons", () => {
+    expect(requestStatusLabel("Pending")).toBe("Pending");
+    expect(requestStatusLabel("Processing")).toBe("Under Review");
+    expect(requestStatusLabel("Completed")).toBe("Completed");
+    expect(requestStatusLabel("Rejected")).toBe("Rejected");
+    expect(rejectionReason({ rejection_reason: "Incomplete document" })).toBe(
+      "Incomplete document",
+    );
+    expect(rejectionReason({})).toBe("");
   });
 });

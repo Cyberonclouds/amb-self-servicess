@@ -10,12 +10,22 @@ describe("BVN verification options", () => {
     for (const value of ["1234567890", "123456789012", "1234567890a", ""]) expect(isValidBvn(value)).toBe(false);
   });
 });
-import { BVN_MOD_CATEGORIES } from "@/lib/bvn";
+import { BVN_MOD_CATEGORIES, BVN_MODIFICATION_OPTIONS } from "@/lib/bvn";
 describe("BVN modification fees", () => {
   it("bank date of birth & name is 13000", () => { expect(BVN_MOD_CATEGORIES["BANK BVN"].find((c) => c.name === "Date of Birth & Name")?.fee).toBe(13000); });
   it("cafe change of name is 6000", () => { expect(BVN_MOD_CATEGORIES["CAFE BVN"].find((c) => c.name === "Change of Name")?.fee).toBe(6000); });
   it("bank date of birth is 6000 and cafe is 5000", () => {
     expect(BVN_MOD_CATEGORIES["BANK BVN"][0].fee).toBe(6000);
     expect(BVN_MOD_CATEGORIES["CAFE BVN"][0].fee).toBe(5000);
+  });
+  it("lists the five BVN modification form types with fees", () => {
+    expect(BVN_MODIFICATION_OPTIONS.map((m) => m.name)).toEqual([
+      "Change of Name",
+      "Correction of Name",
+      "Name Arrangement",
+      "Change of Phone Number",
+      "Change Date Of Birth",
+    ]);
+    expect(BVN_MODIFICATION_OPTIONS.find((m) => m.name === "Change Date Of Birth")?.fee).toBe(6000);
   });
 });

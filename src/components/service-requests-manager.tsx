@@ -6,6 +6,9 @@ import { naira } from "@/lib/amb";
 import {
   PROPRIETOR_FIELDS,
   SERVICE_FORMS,
+  isFieldVisible,
+  rejectionReason,
+  requestStatusLabel,
   type ServiceForm,
   type ServiceName,
 } from "@/lib/service-requests";
@@ -18,7 +21,6 @@ type RequestDetails = {
   attested?: boolean;
   consent?: boolean;
 };
-const STATUSES = ["Pending", "Processing", "Completed", "Rejected"] as const;
 const FILE_PATH = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png)$/i;
 
 function parseDetails(details: unknown): RequestDetails {
@@ -104,6 +106,7 @@ function RequestDetailsView({ service, details }: { service: string; details: un
     <div className="space-y-4">
       {form.sections.map((section) => {
         const fields = section.fields.filter((spec) => {
+          if (!isFieldVisible(spec, values)) return false;
           const value = values[spec.name];
           return value !== undefined && value !== null && String(value) !== "";
         });
@@ -170,6 +173,12 @@ function RequestDetailsView({ service, details }: { service: string; details: un
           </b>
         </p>
       )}
+      <p className="text-xs text-muted-foreground">
+        Submission consent:{" "}
+        <b className={parsed.consent ? "text-success" : "text-destructive"}>
+          {parsed.consent ? "Given" : "Missing"}
+        </b>
+      </p>
     </div>
   );
 }
@@ -178,6 +187,8 @@ export function ServiceRequestsManager() {
   const qc = useQueryClient();
   const [msg, setMsg] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
   const requests = useQuery({
     queryKey: ["service-requests"],
     queryFn: async () => {
@@ -190,10 +201,42 @@ export function ServiceRequestsManager() {
     },
   });
   const rows: ServiceRequestRow[] = requests.data ?? [];
-  const updateStatus = async (id: string, status: string) => {
+  const updateStatus = async (
+    row: ServiceRequestRow,
+    status: "Processing" | "Completed" | "Rejected",
+    reason?: string,
+  ) => {
     setMsg("");
-    const { error } = await supabase.from("service_requests").update({ status }).eq("id", id);
-    setMsg(error ? error.message : `Request marked ${status}`);
+    const current =
+      row.details && typeof row.details === "object" && !Array.isArray(row.details)
+        ? (row.details as Record<string, unknown>)
+        : {};
+    const details: Record<string, unknown> = {
+      ...current,
+      status_updated_at: new Date().toISOString(),
+    };
+    delete details["rejection_reason"];
+    if (status === "Rejected") details["rejection_reason"] = reason?.trim() ?? "";
+    const { error } = await supabase
+      .from("service_requests")
+      .update({
+        status,
+        details: details as unknown as ServiceRequestRow["details"],
+      })
+      .eq("id", row.id);
+    setMsg(
+      error
+        ? error.message
+        : status === "Processing"
+          ? "Request approved. The customer now sees Under Review."
+          : status === "Completed"
+            ? "Request marked Completed."
+            : "Request rejected. The customer can now see the reason.",
+    );
+    if (!error) {
+      setRejectingId(null);
+      setRejectReason("");
+    }
     qc.invalidateQueries({ queryKey: ["service-requests"] });
     qc.invalidateQueries({ queryKey: ["my-service-requests"] });
   };
@@ -234,6 +277,8 @@ export function ServiceRequestsManager() {
       <div className="mt-4 space-y-3">
         {rows.map((row) => {
           const open = openId === row.id;
+          const respondable = row.status === "Pending" || row.status === "Processing";
+          const reason = rejectionReason(row.details);
           return (
             <article key={row.id} className="rounded-lg border border-border">
               <div className="flex flex-wrap items-start justify-between gap-3 p-3">
@@ -244,18 +289,50 @@ export function ServiceRequestsManager() {
                     {new Date(row.created_at).toLocaleString()}
                   </p>
                   <p className="mt-1 text-xs font-semibold">Fee charged: {naira(row.fee)}</p>
+                  <p className="mt-1 text-xs">
+                    Status:{" "}
+                    <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-primary">
+                      {requestStatusLabel(row.status)}
+                    </span>
+                  </p>
+                  {row.status === "Rejected" && (
+                    <p className="mt-1 text-xs text-destructive">
+                      Rejection reason: {reason || "No reason provided."}
+                    </p>
+                  )}
                 </div>
-                <div className="flex items-center gap-2">
-                  <select
-                    aria-label={`Status for request ${row.id.slice(0, 8)}`}
-                    value={row.status}
-                    onChange={(e) => updateStatus(row.id, e.target.value)}
-                    className="h-9 rounded-md border border-input bg-background px-2 text-xs"
-                  >
-                    {STATUSES.map((status) => (
-                      <option key={status}>{status}</option>
-                    ))}
-                  </select>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {row.status === "Pending" && (
+                    <button
+                      type="button"
+                      onClick={() => void updateStatus(row, "Processing")}
+                      className="rounded-md border border-primary bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                    >
+                      Approve
+                    </button>
+                  )}
+                  {row.status === "Processing" && (
+                    <button
+                      type="button"
+                      onClick={() => void updateStatus(row, "Completed")}
+                      className="rounded-md border border-success bg-success px-3 py-2 text-xs font-semibold text-primary-foreground hover:bg-success/90"
+                    >
+                      Completed
+                    </button>
+                  )}
+                  {respondable && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMsg("");
+                        setRejectingId(rejectingId === row.id ? null : row.id);
+                        setRejectReason("");
+                      }}
+                      className="rounded-md border border-destructive px-3 py-2 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                    >
+                      Rejected
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setOpenId(open ? null : row.id)}
@@ -267,10 +344,50 @@ export function ServiceRequestsManager() {
                     ) : (
                       <ChevronDown className="h-3.5 w-3.5" />
                     )}
-                    {open ? "Hide" : "View"} details
+                    {open ? "Close form" : "Open form"}
                   </button>
                 </div>
               </div>
+              {rejectingId === row.id && (
+                <div className="border-t border-border bg-muted/20 p-3">
+                  <label className="block text-xs font-semibold">
+                    Rejection reason
+                    <textarea
+                      rows={2}
+                      maxLength={500}
+                      value={rejectReason}
+                      onChange={(e) => setRejectReason(e.target.value)}
+                      placeholder="Explain why this request is rejected"
+                      className="mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!rejectReason.trim()) {
+                          setMsg("Enter a rejection reason before rejecting this request.");
+                          return;
+                        }
+                        void updateStatus(row, "Rejected", rejectReason);
+                      }}
+                      className="rounded-md bg-destructive px-3 py-2 text-xs font-semibold text-destructive-foreground hover:bg-destructive/90"
+                    >
+                      Confirm Rejection
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRejectingId(null);
+                        setRejectReason("");
+                      }}
+                      className="rounded-md border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
               {open && (
                 <div className="border-t border-border bg-muted/30 p-3">
                   <RequestDetailsView service={row.service} details={row.details} />
@@ -309,20 +426,29 @@ export function MyServiceRequests({ userId }: { userId: string }) {
         Status of applications you submitted for manual processing.
       </p>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        {rows.map((row) => (
-          <div key={row.id} className="rounded-lg border border-border p-4 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold">{row.service}</p>
-              <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-primary">
-                {row.status}
-              </span>
+        {rows.map((row) => {
+          const reason = rejectionReason(row.details);
+          return (
+            <div key={row.id} className="rounded-lg border border-border p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-semibold">{row.service}</p>
+                <span className="rounded-full bg-secondary px-2 py-0.5 font-semibold text-primary">
+                  {requestStatusLabel(row.status)}
+                </span>
+              </div>
+              <p className="mt-1 text-muted-foreground">
+                Ref {row.id.slice(0, 8).toUpperCase()} ·{" "}
+                {new Date(row.created_at).toLocaleString()}
+              </p>
+              <p className="mt-1 font-semibold">Fee: {naira(row.fee)}</p>
+              {row.status === "Rejected" && (
+                <p className="mt-2 rounded-md border border-destructive/30 bg-destructive/10 p-2 text-destructive">
+                  <b>Rejection reason:</b> {reason || "No reason provided."}
+                </p>
+              )}
             </div>
-            <p className="mt-1 text-muted-foreground">
-              Ref {row.id.slice(0, 8).toUpperCase()} · {new Date(row.created_at).toLocaleString()}
-            </p>
-            <p className="mt-1 font-semibold">Fee: {naira(row.fee)}</p>
-          </div>
-        ))}
+          );
+        })}
         {!requests.isLoading && rows.length === 0 && (
           <p className="text-xs text-muted-foreground">No service requests yet.</p>
         )}
