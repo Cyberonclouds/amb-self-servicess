@@ -69,7 +69,7 @@ function SuperAdmin() {
         <StaffCommunity />
         <WalletDepositManager />
         <PriceControl />
-        <ServiceRequestsManager />
+        <ServiceRequestsManager canOpenForms />
         <AcademyManager />
         <section className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {stats.map(([l, v]) => <div key={l} className="rounded-xl border border-border bg-card p-5"><p className="text-xs text-muted-foreground">{l}</p><p className="mt-1 text-2xl font-bold">{v}</p></div>)}

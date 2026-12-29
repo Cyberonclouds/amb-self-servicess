@@ -6,6 +6,7 @@ import {
   Tv, User, Wallet, Wifi, X, Zap,
 } from "lucide-react";
 import logo from "@/assets/amb-logo.png.asset.json";
+import { UserAvatar } from "@/components/profile-picture";
 
 type Icon = ComponentType<{ className?: string }>;
 type RoutePath = "/" | "/self-services" | "/admin" | "/super-admin" | "/bvn-services" | "/nin-services" | "/data-airtime" | "/profile" | "/cac-registrations" | "/tax-jtb" | "/newspaper-services" | "/result-checker" | "/jamb-services" | "/academy" | "/wallet" | "/epin";
@@ -58,7 +59,7 @@ export const NAV: NavEntry[] = [
   { label: "My Profile", icon: Settings, to: "/profile", desc: "Personal details and membership" },
 ];
 
-type Props = { userName: string; admin: boolean; superAdmin: boolean; onSignOut: () => void };
+type Props = { userName: string; avatarUrl?: string | null; admin: boolean; superAdmin: boolean; onSignOut: () => void };
 
 function Leaf({ item, onNavigate, sub = false }: { item: NavItem; onNavigate?: (() => void) | undefined; sub?: boolean }) {
   const base = "flex w-full items-center gap-3 rounded-lg text-sm";
@@ -129,7 +130,7 @@ function NavList({ admin, superAdmin, onNavigate, onSignOut }: Omit<Props, "user
 }
 
 /** Desktop rail: full service list with grouped dropdowns. */
-export function AppSidebar({ userName, admin, superAdmin, onSignOut }: Props) {
+export function AppSidebar({ userName, avatarUrl, admin, superAdmin, onSignOut }: Props) {
   return (
     <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-border bg-card p-4 lg:flex">
       <div className="flex items-center gap-3 border-b border-border px-2 pb-4">
@@ -137,7 +138,7 @@ export function AppSidebar({ userName, admin, superAdmin, onSignOut }: Props) {
         <div><p className="text-lg font-bold text-brand-deep">AMB TECH</p><p className="text-xs text-muted-foreground">Digital Services Platform</p></div>
       </div>
       <div className="mt-4 flex items-center gap-3 px-2">
-        <div className="grid h-9 w-9 place-items-center rounded-lg bg-primary font-bold text-primary-foreground">A</div>
+        <div className="grid h-9 w-9 place-items-center overflow-hidden rounded-lg bg-primary font-bold text-primary-foreground"><UserAvatar url={avatarUrl} name={userName} className="h-full w-full" /></div>
         <div className="flex-1"><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><p className="text-xs text-muted-foreground">Personal Account</p></div>
         <span className="h-2 w-2 rounded-full bg-success" />
       </div>
@@ -153,7 +154,7 @@ export function AppSidebar({ userName, admin, superAdmin, onSignOut }: Props) {
 }
 
 /** Mobile menu bar: hamburger opens the same service list as a slide-out panel. */
-export function MobileMenuBar({ userName, admin, superAdmin, onSignOut }: Props) {
+export function MobileMenuBar({ userName, avatarUrl, admin, superAdmin, onSignOut }: Props) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -191,7 +192,8 @@ export function MobileMenuBar({ userName, admin, superAdmin, onSignOut }: Props)
           <div role="dialog" aria-label="All services menu" className="absolute inset-y-0 left-0 flex w-[88%] max-w-xs flex-col overflow-y-auto border-r border-border bg-card p-4">
             <div className="flex items-center gap-3 border-b border-border pb-4">
               <img src={logo.url} alt="AMB Tech logo" className="h-10 w-10 rounded" />
-              <div className="flex-1"><p className="text-base font-bold text-brand-deep">AMB TECH</p><p className="max-w-36 truncate text-xs text-muted-foreground">{userName}</p></div>
+              <div className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-xs font-bold text-primary-foreground"><UserAvatar url={avatarUrl} name={userName} className="h-full w-full" /></div>
+              <div className="min-w-0 flex-1"><p className="text-base font-bold text-brand-deep">AMB TECH</p><p className="max-w-36 truncate text-xs text-muted-foreground">{userName}</p></div>
               <button type="button" aria-label="Close menu" onClick={close} className="grid h-9 w-9 place-items-center rounded-lg border border-border hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
             <p className="mt-5 px-2 text-[10px] font-semibold tracking-[0.3em] text-muted-foreground">ALL SERVICES</p>

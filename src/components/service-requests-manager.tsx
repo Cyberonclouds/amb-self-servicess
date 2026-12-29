@@ -250,7 +250,7 @@ function RequestDetailsView({ service, details }: { service: string; details: un
   );
 }
 
-export function ServiceRequestsManager() {
+export function ServiceRequestsManager({ canOpenForms = false }: { canOpenForms?: boolean }) {
   const qc = useQueryClient();
   const [msg, setMsg] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -403,19 +403,21 @@ export function ServiceRequestsManager() {
                       Rejected
                     </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(open ? null : row.id)}
-                    aria-expanded={open}
-                    className="flex items-center gap-1 rounded-md border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"
-                  >
-                    {open ? (
-                      <ChevronUp className="h-3.5 w-3.5" />
-                    ) : (
-                      <ChevronDown className="h-3.5 w-3.5" />
-                    )}
-                    {open ? "Close form" : "Open form"}
-                  </button>
+                  {canOpenForms && (
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(open ? null : row.id)}
+                      aria-expanded={open}
+                      className="flex items-center gap-1 rounded-md border border-border px-3 py-2 text-xs font-semibold hover:bg-muted"
+                    >
+                      {open ? (
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
+                      {open ? "Close form" : "Open form"}
+                    </button>
+                  )}
                 </div>
               </div>
               {rejectingId === row.id && (
@@ -466,7 +468,7 @@ export function ServiceRequestsManager() {
                   </div>
                 </div>
               )}
-              {open && (
+              {canOpenForms && open && (
                 <div className="border-t border-border bg-muted/30 p-3">
                   <RequestDetailsView service={row.service} details={row.details} />
                 </div>

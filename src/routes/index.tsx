@@ -7,6 +7,7 @@ import { tokenPolicyFor } from "@/lib/self-services";
 import logo from "@/assets/amb-logo.png.asset.json";
 import { Wallet, Box, User, Smartphone, Zap, GraduationCap, Search, Bell, Sparkles, Shield, ArrowUpRight, ChevronRight, FileText, Briefcase, ArrowDown, Plus, Circle, ShieldCheck, Building2, Newspaper, Printer, Wifi, Tv, BookOpen, Award, KeyRound } from "lucide-react";
 import { AppSidebar, MobileMenuBar } from "@/components/app-nav";
+import { UserAvatar } from "@/components/profile-picture";
 import { DashboardNews } from "@/components/dashboard-news";
 import { CopyButton } from "@/components/copy-button";
 import { PremiumBadge, PremiumUpgradeCard, SilverBadge, SuggestionBox, UpgradeCard, WhatsAppCard, usePremium, usePremiumUser } from "@/components/community";
@@ -75,17 +76,18 @@ function Index() {
   const accountIconClass = premiumUser ? "bg-brand-deep text-gold" : premium ? "silver-shine" : "bg-silver text-silver-foreground";
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth" }); };
   const userName = user.email ?? "AMB User";
+  const avatarUrl = typeof user.user_metadata?.["avatar_url"] === "string" ? user.user_metadata["avatar_url"] : "";
   return (
     <div className="flex min-h-screen w-full">
-      <AppSidebar userName={userName} admin={admin} superAdmin={superAdmin} onSignOut={signOut} />
+      <AppSidebar userName={userName} avatarUrl={avatarUrl} admin={admin} superAdmin={superAdmin} onSignOut={signOut} />
 
       <div className="flex-1 overflow-hidden">
-        <MobileMenuBar userName={userName} admin={admin} superAdmin={superAdmin} onSignOut={signOut} />
+        <MobileMenuBar userName={userName} avatarUrl={avatarUrl} admin={admin} superAdmin={superAdmin} onSignOut={signOut} />
         <header className="hidden h-[72px] items-center gap-6 border-b border-border bg-card px-8 lg:flex">
           <p className="flex-1 text-sm text-muted-foreground">Workspace <span className="mx-2">/</span> <span className="font-semibold text-foreground">Overview</span></p>
           <div className="hidden w-52 items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground md:flex"><Search className="h-3.5 w-3.5" />Search services...</div>
           <Bell className="h-4 w-4 text-muted-foreground" />
-          <Link to="/profile" className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center rounded-full bg-primary font-bold text-primary-foreground">A</div><div><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><div className="text-xs text-muted-foreground">{premiumUser ? <PremiumBadge /> : premium ? <SilverBadge /> : "My profile"}</div></div></Link>
+          <Link to="/profile" className="flex items-center gap-2"><div className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-primary font-bold text-primary-foreground"><UserAvatar url={avatarUrl} name={userName} className="h-full w-full" /></div><div><p className="max-w-40 truncate text-sm font-semibold">{userName}</p><div className="text-xs text-muted-foreground">{premiumUser ? <PremiumBadge /> : premium ? <SilverBadge /> : "My profile"}</div></div></Link>
         </header>
 
         <main className="space-y-6 p-4 md:p-8">
