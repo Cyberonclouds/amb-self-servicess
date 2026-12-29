@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { profileSchema, requestSchema } from "@/lib/service-requests";
+import { isCacRegistrationService, profileSchema, queryResponseSchema, requestSchema } from "@/lib/service-requests";
 
 export const saveProfile = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(profileSchema).handler(async ({ data, context }) => {
   const { error } = await context.supabase.from("profiles").upsert({ ...data, user_id: context.userId, updated_at: new Date().toISOString() });
@@ -30,4 +30,38 @@ export const submitApplication = createServerFn({ method: "POST" }).middleware([
     };
   }
   return { ok: true as const, message: "Application submitted to AMB staff", id: id ?? "" };
+});
+export const resubmitServiceQuery = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(queryResponseSchema).handler(async ({ data, context }) => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: row, error } = await supabaseAdmin
+    .from("service_requests")
+    .select("id, user_id, service, status, details")
+    .eq("id", data.requestId)
+    .eq("user_id", context.userId)
+    .maybeSingle();
+  if (error || !row) return { ok: false as const, message: "We could not load this request. Please try again." };
+  if (!isCacRegistrationService(row.service)) return { ok: false as const, message: "Only CAC registration queries can be resubmitted here." };
+  if (row.status !== "Rejected") return { ok: false as const, message: "This request is not waiting for a query response." };
+  const now = new Date().toISOString();
+  const current = row.details && typeof row.details === "object" && !Array.isArray(row.details)
+    ? { ...(row.details as Record<string, unknown>) }
+    : {};
+  const history = Array.isArray(current["query_responses"]) ? [...current["query_responses"]] : [];
+  history.push({ response: data.response, submitted_at: now });
+  const details: Record<string, unknown> = {
+    ...current,
+    query_response: data.response,
+    query_responses: history,
+    resubmitted_at: now,
+    status_updated_at: now,
+  };
+  delete details["rejection_reason"];
+  const { error: updateError } = await supabaseAdmin
+    .from("service_requests")
+    .update({ status: "Pending", details: details as unknown as typeof row.details })
+    .eq("id", row.id)
+    .eq("user_id", context.userId)
+    .eq("status", "Rejected");
+  if (updateError) return { ok: false as const, message: "Your query response could not be submitted. Please try again." };
+  return { ok: true as const, message: "Query response submitted. Your CAC registration is now Pending." };
 });

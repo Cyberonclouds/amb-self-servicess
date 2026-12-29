@@ -105,7 +105,9 @@ const optionalSelect = (
 ) => o(name, label, "select", { options, ...extra });
 
 export const PROPRIETOR_FIELDS = [
-  f("name", "Name of Proprietor"),
+  f("first_name", "First Name"),
+  f("surname", "Surname"),
+  o("other_name", "Other Names"),
   f("dob", "Date of Birth", "dob"),
   f("gender", "Gender", "gender"),
   f("nationality", "Nationality"),
@@ -182,18 +184,6 @@ const MODIFICATION_SECTIONS = (idLabel: string): ServiceForm["sections"] => [
     ],
   },
 ];
-const APPLICANT_DETAILS_SECTION: ServiceForm["sections"][number] = {
-  title: "Applicant Details",
-  fields: [
-    f("full_name", "Full Name"),
-    f("phone", "Phone No.", "phone"),
-    f("email", "Email", "email"),
-    f("state", "State", "state"),
-    f("lga", "LGA"),
-    f("address", "Residential Address", "textarea"),
-  ],
-};
-
 const NEWSPAPER_OPTIONS = [
   "The Guardian",
   "The Punch",
@@ -417,25 +407,9 @@ export const SERVICE_FORMS = {
     intro:
       "Select the modification type and fill the corresponding details. For name changes, correction or rearrangement, provide the old and new surname, first name and middle/other name. Select the modification type to see the applicable fee.",
     pricing: NIN_MODIFICATION_PRICES,
-    sections: [
-      ...MODIFICATION_SECTIONS("NIN"),
-      APPLICANT_DETAILS_SECTION,
-      {
-        title: "Supporting Documents",
-        fields: [
-          f("nin_slip", "NIN Slip", "file"),
-          f("passport", "Passport Photograph", "file"),
-          f("affidavit", "Affidavit / Supporting Evidence", "file"),
-          o(
-            "supporting_document",
-            "Birth Certificate / Marriage Certificate (if applicable)",
-            "file",
-          ),
-        ],
-      },
-    ],
+    sections: MODIFICATION_SECTIONS("NIN"),
     attestation:
-      "I confirm that all the information and documents supplied for this NIN modification are true, valid and accurate.",
+      "I confirm that all the information supplied for this NIN modification is true, valid and accurate.",
   },
   "BVN Modification": {
     service: "BVN Modification",
@@ -444,25 +418,9 @@ export const SERVICE_FORMS = {
     intro:
       "Enter a valid BVN number, choose the modification type and fill the corresponding details. For name changes, correction or rearrangement, provide the old and new surname, first name and middle/other name.",
     pricing: BVN_MODIFICATION_PRICES,
-    sections: [
-      ...MODIFICATION_SECTIONS("BVN"),
-      APPLICANT_DETAILS_SECTION,
-      {
-        title: "Supporting Documents",
-        fields: [
-          f("bvn_slip", "BVN Slip / Bank Verification", "file"),
-          f("passport", "Passport Photograph", "file"),
-          f("affidavit", "Affidavit / Supporting Evidence", "file"),
-          o(
-            "supporting_document",
-            "Birth Certificate / Marriage Certificate (if applicable)",
-            "file",
-          ),
-        ],
-      },
-    ],
+    sections: MODIFICATION_SECTIONS("BVN"),
     attestation:
-      "I confirm that all the information and documents supplied for this BVN modification are true, valid and accurate.",
+      "I confirm that all the information supplied for this BVN modification is true, valid and accurate.",
   },
   "Newspaper Change of Name": {
     service: "Newspaper Change of Name",
@@ -978,6 +936,13 @@ export const requestSchema = z
       ctx.addIssue({ code: "custom", message: "Confirm the attestation" });
   });
 
+export const queryResponseSchema = z.object({
+  requestId: z.string().uuid(),
+  response: z.string().trim().min(1, "Enter your response to the query").max(1000),
+});
+export function isCacRegistrationService(service: string): boolean {
+  return service === "CAC Company" || service === "CAC Business Name";
+}
 export function requestStatusLabel(status: string): string {
   if (status === "Processing") return "Under Review";
   if (status === "Pending" || status === "Completed" || status === "Rejected") return status;

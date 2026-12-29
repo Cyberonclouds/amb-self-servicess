@@ -3,6 +3,7 @@ import {
   CAC_REGISTRATION_SERVICES,
   JAMB_SERVICES,
   NEWSPAPER_SERVICES,
+  PROPRIETOR_FIELDS,
   RESULT_CHECKER_SERVICES,
   SERVICE_FORMS,
   TAX_JTB_SERVICES,
@@ -144,18 +145,24 @@ describe("service request catalogue", () => {
     ).toBeNull();
   });
 
+  it("removes applicant details and supporting documents from NIN and BVN modification forms", () => {
+    for (const service of ["NIN Modification", "BVN Modification"] as const) {
+      const titles = SERVICE_FORMS[service].sections.map((section) => section.title);
+      expect(titles).not.toContain("Applicant Details");
+      expect(titles).not.toContain("Supporting Documents");
+    }
+  });
+
+  it("splits CAC proprietor names into first name, surname and optional other names", () => {
+    const names = PROPRIETOR_FIELDS.map((field) => field.name);
+    expect(names).toEqual(expect.arrayContaining(["first_name", "surname", "other_name"]));
+    expect(names).not.toContain("name");
+    expect(PROPRIETOR_FIELDS.find((field) => field.name === "other_name")?.optional).toBe(true);
+  });
+
   it("shows only the matching NIN Modification fields and validates dates of birth", () => {
     const base = {
       nin: "12345678901",
-      full_name: "Ada Obi",
-      phone: "08012345678",
-      email: "ada@example.com",
-      state: "Lagos",
-      lga: "Ikeja",
-      address: "1 Main Street",
-      nin_slip: new File(["x"], "nin.pdf", { type: "application/pdf" }),
-      passport: new File(["x"], "photo.jpg", { type: "image/jpeg" }),
-      affidavit: new File(["x"], "affidavit.pdf", { type: "application/pdf" }),
     };
     const form = SERVICE_FORMS["NIN Modification"];
     const nameFields = form.sections.flatMap((s) => s.fields);
